@@ -1,0 +1,25 @@
+<div class="row g-3 mb-4">
+  {% for room in rooms %}
+    <div class="col-12 col-sm-6 col-xl-3">
+      <a href="{% if is_guest_mode %}{% url 'catalog:dashboard' %}{% else %}{% url 'catalog:dashboard' %}?room={{ room.slug }}{% if status_filter and status_filter != 'ALL' %}&status={{ status_filter }}{% endif %}{% if view_mode == 'table' %}&view=table{% endif %}{% endif %}"
+         class="stitch-room-card {% if selected_room and selected_room.id == room.id %}active{% endif %}">
+        <div class="d-flex align-items-start justify-content-between mb-3">
+          <span class="room-icon-box">
+            <span class="material-symbols-outlined">{{ room.icon_name|default:"menu_book" }}</span>
+          </span>
+          <span class="room-count-badge">{{ room.book_count }} cărți</span>
+        </div>
+        <h6 class="font-display fw-bold mb-1">{{ room.name }}</h6>
+        <div class="room-subtitle text-truncate">
+          {{ room.subtitle|default:"Colecție organizată pe rafturi" }}
+        </div>
+      </a>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="stitch-card p-3 text-muted small">
+        Nu există încă camere configurate. Importă fișierul Excel sau adaugă camere din administrare.
+      </div>
+    </div>
+  {% endfor %}
+</div>

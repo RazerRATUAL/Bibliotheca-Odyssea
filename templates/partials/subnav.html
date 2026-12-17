@@ -1,0 +1,59 @@
+<div class="stitch-subnav py-2">
+  <div class="container-xl d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <!-- Role-aware Navigation Tabs -->
+    <div class="d-flex flex-wrap align-items-center gap-1">
+      <a href="{% url 'catalog:dashboard' %}"
+         class="stitch-nav-tab {% if request.resolver_match.app_name == 'catalog' %}active{% endif %}">
+        <span class="material-symbols-outlined fs-6">library_books</span>
+        Catalog &amp; Rafturi
+      </a>
+
+      <a href="{% url 'spatial:explore_3d' %}"
+         class="stitch-nav-tab {% if request.resolver_match.app_name == 'spatial' %}active{% endif %}">
+        <span class="material-symbols-outlined fs-6">view_in_ar</span>
+        Explorează 3D
+      </a>
+
+      {% if request.user.is_authenticated and request.user.account_status == 'ACTIVE' %}
+        <a href="{% url 'borrowing:tracker' %}"
+           class="stitch-nav-tab {% if request.resolver_match.app_name == 'borrowing' %}active{% endif %}">
+          <span class="material-symbols-outlined fs-6">swap_horiz</span>
+          Urmărire Împrumuturi
+        </a>
+
+        {% if request.user.can_manage_inventory %}
+          <a href="{% url 'importer:sync_console' %}"
+             class="stitch-nav-tab {% if request.resolver_match.app_name == 'importer' %}active{% endif %}">
+            <span class="material-symbols-outlined fs-6">table_view</span>
+            Sincronizare Excel
+          </a>
+        {% endif %}
+
+        {% if request.user.is_admin %}
+          <a href="{% url 'accounts:manage' %}"
+             class="stitch-nav-tab {% if request.resolver_match.url_name == 'manage' %}active{% endif %}">
+            <span class="material-symbols-outlined fs-6">admin_panel_settings</span>
+            Administrare
+          </a>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <!-- Quick Room Pills -->
+    {% if rooms %}
+      <div class="d-none d-lg-flex align-items-center gap-2">
+        <span class="text-muted fw-bold" style="font-size: 0.72rem; letter-spacing: 0.05em;">CAMERE:</span>
+        <a href="{% url 'catalog:dashboard' %}"
+           class="stitch-room-pill {% if not selected_room %}active{% endif %}">
+          Toate
+        </a>
+        {% for room in rooms %}
+          <a href="{% url 'catalog:dashboard' %}?room={{ room.slug }}"
+             class="stitch-room-pill {% if selected_room and selected_room.id == room.id %}active{% endif %}">
+            {{ room.name }}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>

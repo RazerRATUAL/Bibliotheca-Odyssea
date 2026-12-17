@@ -1,0 +1,89 @@
+<nav class="navbar navbar-expand-lg stitch-navbar py-2">
+  <div class="container-xl gap-3">
+    <!-- Brand Mark -->
+    <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none me-2" href="{% url 'catalog:dashboard' %}">
+      <span class="stitch-brand-badge">
+        <span class="material-symbols-outlined fs-5">auto_stories</span>
+      </span>
+      <div class="d-flex flex-column lh-sm">
+        <span class="font-display fw-bold fs-6 text-dark">Bibliotheca</span>
+        <span class="text-secondary" style="font-size: 0.72rem; font-weight: 500;">Colecție Personală</span>
+      </div>
+    </a>
+
+    <!-- Centered Search -->
+    <form class="stitch-search-wrap mx-auto d-none d-md-block" method="get" action="{% url 'catalog:dashboard' %}">
+      {% if selected_room %}<input type="hidden" name="room" value="{{ selected_room.slug }}">{% endif %}
+      {% if status_filter and status_filter != 'ALL' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+      {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+      <div class="stitch-autocomplete-wrap position-relative" {% if request.user.is_authenticated and request.user.account_status == 'ACTIVE' %}data-search-url="{% url 'catalog:api_search' %}"{% endif %}>
+        <span class="material-symbols-outlined stitch-search-icon">search</span>
+        <input
+          type="search"
+          name="q"
+          value="{{ q|default:'' }}"
+          class="form-control stitch-search-input"
+          placeholder="Caută titlu, autor, cod raft (ex: 40 JOS, 45)..."
+          autocomplete="off"
+          {% if is_guest_mode %}disabled title="Autentifică-te pentru căutare avansată"{% endif %}
+        >
+        <div id="navSearchDropdown" class="stitch-autocomplete-dropdown d-none"></div>
+      </div>
+    </form>
+
+    <!-- KPI Stats & User Controls -->
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      {% if total_books is not None %}
+        <div class="d-none d-xl-flex align-items-center gap-2 me-2">
+          <span class="stitch-kpi-pill">
+            <span class="text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.04em;">TOTAL</span>
+            <strong>{{ total_books }}</strong> Cărți
+          </span>
+          <span class="stitch-kpi-pill">
+            <span class="text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.04em;">ACTIVE</span>
+            <strong class="text-danger">{{ borrowed_books|default:0 }}</strong> Împrumutate
+          </span>
+        </div>
+      {% endif %}
+
+      {% if request.user.is_authenticated %}
+        <div class="dropdown">
+          <button
+            class="btn btn-stitch-outline btn-sm dropdown-toggle d-flex align-items-center gap-2 px-3 py-2"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <span class="material-symbols-outlined fs-6 text-primary">account_circle</span>
+            <span>{{ request.user.username }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+            <li class="px-3 py-2 border-bottom">
+              <div class="fw-semibold small text-dark">{{ request.user.username }}</div>
+              <div class="text-muted" style="font-size: 0.75rem;">{{ request.user.get_role_display }}</div>
+            </li>
+            <li>
+              <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'accounts:profile' %}">
+                <span class="material-symbols-outlined fs-6">person</span>
+                Profil
+              </a>
+            </li>
+            <li><hr class="dropdown-divider my-1"></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item d-flex align-items-center gap-2 py-2 text-danger">
+                  <span class="material-symbols-outlined fs-6">logout</span>
+                  Deconectare
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-stitch-outline btn-sm px-3 py-2">Autentificare</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-stitch-primary btn-sm px-3 py-2">Înregistrare</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>

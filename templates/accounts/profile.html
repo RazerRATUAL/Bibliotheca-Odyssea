@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Profilul Meu — Bibliotheca Odyssea{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Profilul Meu</h1>
+      <p class="text-secondary mb-0">Gestionează datele personale și urmărește împrumutul activ.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'borrowing:tracker' %}" class="btn btn-outline-primary rounded-3">
+        <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">swap_horiz</span>
+        Împrumuturile Mele
+      </a>
+      {% if request.user.is_admin %}
+        <a href="{% url 'accounts:manage' %}" class="btn btn-primary rounded-3">
+          <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">admin_panel_settings</span>
+          Administrare
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h2 class="h5 fw-bold mb-0">Date Cont</h2>
+          <div class="d-flex gap-2">
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">{{ request.user.get_role_display }}</span>
+            {% if request.user.email_verified %}
+              <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Email verificat</span>
+            {% else %}
+              <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">Email neverificat</span>
+            {% endif %}
+          </div>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger rounded-3 small">{{ form.non_field_errors|join:", " }}</div>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Nume utilizator</label>
+            <input type="text" class="form-control" value="{{ request.user.username }}" disabled>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label for="{{ form.first_name.id_for_label }}" class="form-label small fw-semibold">Prenume</label>
+              {{ form.first_name }}
+            </div>
+            <div class="col-sm-6">
+              <label for="{{ form.last_name.id_for_label }}" class="form-label small fw-semibold">Nume</label>
+              {{ form.last_name }}
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+              <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
+            {% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary rounded-3 px-4">Salvează modificările</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Împrumut Activ</h2>
+        {% if active_borrowing %}
+          <div class="p-3 rounded-3 bg-light border">
+            <div class="fw-semibold">{{ active_borrowing.book.title }}</div>
+            <div class="small text-secondary mb-2">{{ active_borrowing.book.display_author }}</div>
+            <div class="small text-secondary mb-3">
+              Împrumutată la: {{ active_borrowing.borrow_date|date:"d M Y, H:i" }}
+              {% if active_borrowing.book.shelf %}
+                · {{ active_borrowing.book.shelf }}
+              {% endif %}
+            </div>
+            <form method="post" action="{% url 'borrowing:return' active_borrowing.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-success rounded-3">
+                Restituie cartea
+              </button>
+            </form>
+          </div>
+        {% else %}
+          <p class="text-secondary small mb-0">Nu ai niciun împrumut activ în acest moment.</p>
+        {% endif %}
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3">Activitate Recentă</h2>
+        {% if recent_logs %}
+          <ul class="list-group list-group-flush small">
+            {% for log in recent_logs %}
+              <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+                <div>
+                  <span class="badge bg-light text-dark border me-1">{{ log.action }}</span>
+                  <span class="text-secondary">{{ log.details }}</span>
+                </div>
+                <span class="text-muted text-nowrap">{{ log.timestamp|date:"d.m H:i" }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-secondary small mb-0">Nu există activități înregistrate.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

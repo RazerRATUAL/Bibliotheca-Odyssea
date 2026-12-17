@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+
+{% block title %}Catalog &amp; Rafturi · Bibliotheca Odyssea{% endblock %}
+
+{% block content %}
+  <!-- Excel Vault Status Strip -->
+  <div class="stitch-vault-strip d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2 fw-semibold small text-dark">
+        <span class="stitch-live-dot"></span>
+        <span>Excel Vault Sincronizat</span>
+      </div>
+      <span class="stitch-kpi-pill">
+        Total: <strong>{{ total_books }}</strong>
+      </span>
+      <span class="stitch-kpi-pill">
+        La raft: <strong class="text-success">{{ available_books }}</strong>
+      </span>
+      <span class="stitch-kpi-pill">
+        Împrumutate: <strong class="text-danger">{{ borrowed_books }}</strong>
+      </span>
+    </div>
+
+    {% if can_manage %}
+      <a href="{% url 'importer:sync_console' %}" class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center gap-1 px-3">
+        <span class="material-symbols-outlined fs-6">sync</span>
+        Re-import Excel
+      </a>
+    {% endif %}
+  </div>
+
+  <!-- Guest Read-Only Banner -->
+  {% if is_guest_mode %}
+    <div class="stitch-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: var(--stitch-subtle-blue);">
+      <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined text-primary">visibility</span>
+        <span class="small fw-medium text-dark">
+          Navighezi în modul <strong>Vizitator (doar citire)</strong>. Autentifică-te pentru căutare avansată, filtrare pe rafturi și împrumuturi.
+        </span>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{% url 'accounts:login' %}" class="btn btn-stitch-outline btn-sm px-3">Autentificare</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-stitch-primary btn-sm px-3">Înregistrare</a>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if user_active_loan %}
+    <div class="stitch-active-loan-banner mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="material-symbols-outlined text-danger">bookmark_added</span>
+        <span class="small fw-medium text-dark">
+          Ai împrumutată cartea «{{ user_active_loan.book.title }}» din {{ user_active_loan.borrow_date|date:'d.m.Y' }}
+        </span>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="{% url 'spatial:explore_3d' %}?book={{ user_active_loan.book.id }}" class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center gap-1">
+          <span class="material-symbols-outlined fs-6 text-primary">deployed_code</span>
+          Localizează în 3D
+        </a>
+        <form method="post" action="{% url 'borrowing:return' user_active_loan.id %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-stitch-return btn-sm">
+            Restituie acum
+          </button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 4-Card Room Selector Grid -->
+  {% include "partials/room_cards.html" %}
+
+  <!-- Filter Toolbar -->
+  <div class="stitch-card p-3 mb-4">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <!-- Inline Search (Active Users) -->
+      <form method="get" action="{% url 'catalog:dashboard' %}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
+        {% if selected_room %}<input type="hidden" name="room" value="{{ selected_room.slug }}">{% endif %}
+        {% if selected_shelf %}<input type="hidden" name="shelf" value="{{ selected_shelf.id }}">{% endif %}
+        {% if status_filter and status_filter != 'ALL' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+        {% if sort_key %}<input type="hidden" name="sort" value="{{ sort_key }}">{% endif %}
+        {% if view_mode %}<input type="hidden" name="view" value="{{ view_mode }}">{% endif %}
+
+        <div class="input-group input-group-sm" style="max-width: 300px;">
+          <span class="input-group-text bg-white border-end-0 text-muted">
+            <span class="material-symbols-outlined fs-6">search</span>
+          </span>
+          <input
+            type="search"
+            name="q"
+            value="{{ q }}"
+            class="form-control border-start-0 stitch-input"
+            placeholder="Filtrează după titlu, autor, raft..."
+            {% if is_guest_mode %}disabled{% endif %}
+          >
+        </div>
+
+        <select name="category" class="form-select form-select-sm" style="width: auto; max-width: 210px;" onchange="this.form.submit()" {% if is_guest_mode %}disabled{% endif %}>
+          <option value="">Toate categoriile</option>
+          {% for cat in categories %}
+            <option value="{{ cat.name }}" {% if selected_category == cat.name %}selected{% endif %}>{{ cat.name }} ({{ cat.count }})</option>
+          {% endfor %}
+        </select>
+
+        <!-- Status Pills -->
+        {% if not is_guest_mode %}
+          <div class="d-flex flex-wrap align-items-center gap-1">
+            <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}status=ALL&sort={{ sort_key }}&view={{ view_mode }}"
+               class="stitch-filter-pill {% if status_filter == 'ALL' %}active{% endif %}">
+              Toate
+            </a>
+            <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}status=AVAILABLE&sort={{ sort_key }}&view={{ view_mode }}"
+               class="stitch-filter-pill {% if status_filter == 'AVAILABLE' %}active{% endif %}">
+              La raft
+            </a>
+            <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}status=BORROWED&sort={{ sort_key }}&view={{ view_mode }}"
+               class="stitch-filter-pill {% if status_filter == 'BORROWED' %}active{% endif %}">
+              Împrumutate
+            </a>
+            <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}status=UNAVAILABLE&sort={{ sort_key }}&view={{ view_mode }}"
+               class="stitch-filter-pill {% if status_filter == 'UNAVAILABLE' %}active{% endif %}">
+              Indisponibile
+            </a>
+          </div>
+        {% endif %}
+      </form>
+
+      <!-- View Switcher & Add Book CTA -->
+      <div class="d-flex align-items-center gap-2">
+        {% if not is_guest_mode %}
+          <div class="btn-group btn-group-sm" role="group" aria-label="Mod vizualizare">
+            <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_shelf %}shelf={{ selected_shelf.id }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}status={{ status_filter }}&sort={{ sort_key }}&view=grid"
+               class="btn {% if view_mode == 'grid' %}btn-stitch-primary{% else %}btn-stitch-outline{% endif %}">
+              <span class="material-symbols-outlined fs-6">grid_view</span>
+              Raft Smart
+            </a>
+            <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_shelf %}shelf={{ selected_shelf.id }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}{% if q %}q={{ q|urlencode }}&{% endif %}status={{ status_filter }}&sort={{ sort_key }}&view=table"
+               class="btn {% if view_mode == 'table' %}btn-stitch-primary{% else %}btn-stitch-outline{% endif %}">
+              <span class="material-symbols-outlined fs-6">table_rows</span>
+              Tabel Excel
+            </a>
+          </div>
+        {% endif %}
+
+        {% if can_manage %}
+          <button type="button" class="btn btn-stitch-primary btn-sm d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#addBookModal">
+            <span class="material-symbols-outlined fs-6">add</span>
+            Adaugă Carte
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Column Workspace -->
+  <div class="row g-4">
+    <!-- Left Sidebar -->
+    <aside class="col-12 col-lg-3">
+      <!-- Index Rafturi -->
+      <div class="stitch-card p-3 mb-4">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <h6 class="font-display fw-bold mb-0">Index Rafturi</h6>
+          <span class="badge bg-light text-secondary border font-mono" style="font-size: 0.7rem;">JOS / SUS</span>
+        </div>
+        <p class="text-muted mb-3" style="font-size: 0.76rem;">
+          Selectează un raft pentru a filtra volumele exact pe poziția fizică.
+        </p>
+
+        <div class="stitch-shelf-list d-flex flex-column gap-1">
+          <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}status={{ status_filter }}&sort={{ sort_key }}&view={{ view_mode }}"
+             class="stitch-shelf-item {% if not selected_shelf %}active{% endif %}">
+            <span>Toate rafturile</span>
+            <span class="badge bg-light text-dark border">{{ total_books }}</span>
+          </a>
+
+          {% for shelf in shelves %}
+            {% if not is_guest_mode %}
+              <a href="?room={{ shelf.room.slug }}&shelf={{ shelf.id }}&{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}status={{ status_filter }}&sort={{ sort_key }}&view={{ view_mode }}"
+                 class="stitch-shelf-item {% if selected_shelf and selected_shelf.id == shelf.id %}active{% endif %}">
+                <span class="font-mono text-truncate">{{ shelf.shelf_code }}</span>
+                <span class="badge bg-light text-secondary border">{{ shelf.book_count }}</span>
+              </a>
+            {% else %}
+              <div class="stitch-shelf-item">
+                <span class="font-mono text-truncate">{{ shelf.shelf_code }}</span>
+                <span class="badge bg-light text-secondary border">{{ shelf.book_count }}</span>
+              </div>
+            {% endif %}
+          {% empty %}
+            <div class="text-muted small py-2">Niciun raft înregistrat.</div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Situație Împrumuturi -->
+      {% if is_active_user %}
+        <div class="stitch-card p-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="font-display fw-bold mb-0">Situație Împrumuturi</h6>
+            <a href="{% url 'borrowing:tracker' %}" class="small text-decoration-none fw-semibold">Vezi tot</a>
+          </div>
+
+          {% if can_manage %}
+            {% if active_borrowings_summary %}
+              <div class="d-flex flex-column gap-2 mt-2">
+                {% for rec in active_borrowings_summary %}
+                  <div class="p-2 rounded-3 border bg-light">
+                    <div class="fw-semibold small text-truncate">{{ rec.book.title }}</div>
+                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                      <span>{{ rec.user.username }}</span>
+                      <span>{{ rec.borrow_date|date:"d.m.Y" }}</span>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="text-muted small mb-0">Niciun împrumut activ în prezent.</p>
+            {% endif %}
+          {% else %}
+            {% if user_active_borrowing %}
+              <div class="p-3 rounded-3 border mt-2" style="background: var(--stitch-borrowed-bg); border-color: var(--stitch-borrowed-border) !important;">
+                <div class="text-danger fw-bold mb-1" style="font-size: 0.75rem;">ÎMPRUMUTUL TĂU ACTIV</div>
+                <div class="fw-bold small text-dark mb-1">{{ user_active_borrowing.book.title }}</div>
+                <div class="text-secondary mb-2" style="font-size: 0.76rem;">
+                  Împrumutat din {{ user_active_borrowing.borrow_date|date:"d.m.Y" }}
+                </div>
+                <form method="post" action="{% url 'borrowing:return' user_active_borrowing.id %}" class="m-0">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-stitch-return btn-sm w-100">
+                    Restituie acum
+                  </button>
+                </form>
+              </div>
+            {% else %}
+              <p class="text-muted small mb-0">Nu ai niciun împrumut activ. Poți împrumuta o carte disponibilă.</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+    </aside>
+
+    <!-- Right Catalog Area -->
+    <section class="col-12 col-lg-9">
+      <!-- Header + Sort -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="font-display fw-bold mb-0">
+            {% if selected_room %}{{ selected_room.name }}{% else %}Toate Camerele{% endif %}
+            {% if selected_shelf %} · Raft {{ selected_shelf.shelf_code }}{% endif %}
+          </h5>
+          <span class="badge rounded-pill bg-white text-dark border px-2 py-1">
+            {{ filtered_count }} cărți
+          </span>
+        </div>
+
+        {% if not is_guest_mode %}
+          <form method="get" action="{% url 'catalog:dashboard' %}" class="d-flex align-items-center gap-2">
+            {% if selected_room %}<input type="hidden" name="room" value="{{ selected_room.slug }}">{% endif %}
+            {% if selected_shelf %}<input type="hidden" name="shelf" value="{{ selected_shelf.id }}">{% endif %}
+            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+            {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+            {% if status_filter and status_filter != 'ALL' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+            {% if view_mode %}<input type="hidden" name="view" value="{{ view_mode }}">{% endif %}
+
+            <label for="catalog-sort-select" class="small text-secondary fw-semibold text-nowrap">Sortare:</label>
+            <select id="catalog-sort-select" name="sort" class="form-select form-select-sm stitch-input">
+              <option value="raft" {% if sort_key == 'raft' %}selected{% endif %}>Cod Raft</option>
+              <option value="title" {% if sort_key == 'title' %}selected{% endif %}>Titlu (A–Z)</option>
+              <option value="author" {% if sort_key == 'author' %}selected{% endif %}>Autor (A–Z)</option>
+              <option value="status" {% if sort_key == 'status' %}selected{% endif %}>Status</option>
+            </select>
+          </form>
+        {% endif %}
+      </div>
+
+      <!-- Books Grid or Excel Table -->
+      {% if view_mode == 'table' and not is_guest_mode %}
+        <div class="stitch-card overflow-hidden">
+          <div class="table-responsive">
+            <table class="table table-hover stitch-excel-table mb-0">
+              <thead>
+                <tr>
+                  <th>Cameră / Raft</th>
+                  <th>Titlu</th>
+                  <th>Autor</th>
+                  <th>Categorie</th>
+                  <th>Status</th>
+                  <th class="text-end">Acțiuni</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for book in books %}
+                  <tr>
+                    <td>
+                      <span class="stitch-shelf-pill">
+                        {% if book.shelf %}{{ book.shelf.room.name }} · {{ book.shelf.shelf_code }}{% else %}N/A{% endif %}
+                      </span>
+                    </td>
+                    <td>
+                      <a href="{% url 'catalog:book_detail' book.id %}" class="fw-semibold text-dark text-decoration-none">
+                        {{ book.title }}
+                      </a>
+                    </td>
+                    <td class="text-secondary">{{ book.display_author }}</td>
+                    <td class="text-muted">{{ book.category|default:"—" }}</td>
+                    <td>
+                      {% if book.status == 'AVAILABLE' %}
+                        <span class="stitch-badge stitch-badge-available">La raft</span>
+                      {% elif book.status == 'BORROWED' %}
+                        <span class="stitch-badge stitch-badge-borrowed">Împrumutată</span>
+                      {% else %}
+                        <span class="stitch-badge stitch-badge-unavailable">Indisponibilă</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <div class="d-inline-flex gap-1">
+                        <a href="{% url 'catalog:book_detail' book.id %}" class="btn btn-stitch-outline btn-sm px-2" title="Detalii">
+                          <span class="material-symbols-outlined fs-6">info</span>
+                        </a>
+                        <a href="{% url 'spatial:explore_3d' %}?book={{ book.id }}" class="btn btn-stitch-outline btn-sm px-2" title="Localizează în 3D">
+                          <span class="material-symbols-outlined fs-6 text-primary">deployed_code</span>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                      Nu s-au găsit cărți pentru filtrele selectate.
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% else %}
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+          {% for book in books %}
+            <div class="col">
+              {% include "partials/book_card.html" %}
+            </div>
+          {% empty %}
+            <div class="col-12">
+              <div class="stitch-card p-5 text-center text-muted">
+                <span class="material-symbols-outlined fs-1 mb-2 d-block text-secondary">menu_book</span>
+                <div class="fw-semibold text-dark mb-1">Nicio carte găsită</div>
+                <div class="small">Încearcă să modifici filtrele sau să selectezi o altă cameră.</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Pagination (24 items/page) -->
+      {% if page_obj.paginator.num_pages > 1 %}
+        <nav aria-label="Paginare catalog" class="mt-4">
+          <ul class="pagination justify-content-center gap-1">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link rounded-3" href="?page={{ page_obj.previous_page_number }}{% if selected_room %}&room={{ selected_room.slug }}{% endif %}{% if selected_shelf %}&shelf={{ selected_shelf.id }}{% endif %}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status_filter and status_filter != 'ALL' %}&status={{ status_filter }}{% endif %}{% if sort_key %}&sort={{ sort_key }}{% endif %}{% if view_mode %}&view={{ view_mode }}{% endif %}">
+                  Anterior
+                </a>
+              </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+              <span class="page-link rounded-3 bg-white text-dark fw-semibold">
+                Pagina {{ page_obj.number }} din {{ page_obj.paginator.num_pages }}
+              </span>
+            </li>
+
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link rounded-3" href="?page={{ page_obj.next_page_number }}{% if selected_room %}&room={{ selected_room.slug }}{% endif %}{% if selected_shelf %}&shelf={{ selected_shelf.id }}{% endif %}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status_filter and status_filter != 'ALL' %}&status={{ status_filter }}{% endif %}{% if sort_key %}&sort={{ sort_key }}{% endif %}{% if view_mode %}&view={{ view_mode }}{% endif %}">
+                  Următor
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </section>
+  </div>
+
+  {% if can_manage and add_book_form %}
+    {% include "partials/add_book_modal.html" %}
+  {% endif %}
+{% endblock %}

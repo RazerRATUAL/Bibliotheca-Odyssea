@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+
+{% block title %}Consolă Administrator — Bibliotheca Odyssea{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h1 class="h3 fw-bold mb-1">Consolă Administrator</h1>
+      <p class="text-secondary mb-0">Aprobare conturi, roluri, camere/rafturi 3D (.glb) și jurnal de activitate.</p>
+    </div>
+    <a href="/admin/" class="btn btn-outline-dark rounded-3">
+      <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">settings</span>
+      Django Admin (/admin/)
+    </a>
+  </div>
+
+  <!-- 1. Pending User Approvals -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h5 fw-bold mb-0">Cereri de Înregistrare în Așteptare (PENDING)</h2>
+      <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3">{{ pending_users|length }}</span>
+    </div>
+    {% if pending_users %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr class="small text-secondary">
+              <th>Utilizator</th>
+              <th>Email</th>
+              <th>Email verificat</th>
+              <th>Data cererii</th>
+              <th class="text-end">Decizie</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for u in pending_users %}
+              <tr>
+                <td class="fw-semibold">{{ u.username }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                  {% if u.email_verified %}
+                    <span class="badge bg-success-subtle text-success">Da</span>
+                  {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary">Nu</span>
+                  {% endif %}
+                </td>
+                <td class="small text-secondary">{{ u.date_joined|date:"d.m.Y H:i" }}</td>
+                <td class="text-end">
+                  <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="approve_user">
+                    <input type="hidden" name="user_id" value="{{ u.pk }}">
+                    <button type="submit" class="btn btn-sm btn-success rounded-3">Aprobă</button>
+                  </form>
+                  <form method="post" class="d-inline ms-1">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="reject_user">
+                    <input type="hidden" name="user_id" value="{{ u.pk }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Respinge</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-secondary small mb-0">Nu există cereri în așteptare.</p>
+    {% endif %}
+  </div>
+
+  <!-- 2. Role Management -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3">Gestionare Utilizatori și Roluri</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle mb-0">
+        <thead>
+          <tr class="small text-secondary">
+            <th>Utilizator</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Rol curent</th>
+            <th class="text-end">Schimbă rolul</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in all_users %}
+            <tr>
+              <td class="fw-semibold">{{ u.username }}</td>
+              <td class="small text-secondary">{{ u.email }}</td>
+              <td>
+                {% if u.account_status == "ACTIVE" %}
+                  <span class="badge bg-success-subtle text-success">ACTIVE</span>
+                {% elif u.account_status == "PENDING" %}
+                  <span class="badge bg-warning-subtle text-warning-emphasis">PENDING</span>
+                {% else %}
+                  <span class="badge bg-danger-subtle text-danger">REJECTED</span>
+                {% endif %}
+              </td>
+              <td class="small">{{ u.get_role_display }}</td>
+              <td class="text-end">
+                <form method="post" class="d-inline-flex align-items-center gap-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="update_role">
+                  <input type="hidden" name="user_id" value="{{ u.pk }}">
+                  <select name="role" class="form-select form-select-sm" style="width: auto;">
+                    {% for val, label in roles %}
+                      <option value="{{ val }}" {% if u.role == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">Salvează</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. Room & Shelf CRUD + .glb Upload -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Camere &amp; Modele 3D (.glb)</h2>
+        <form method="post" enctype="multipart/form-data" class="border rounded-3 p-3 bg-light mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_room">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Nume cameră</label>
+              {{ room_form.name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Foaie Excel</label>
+              {{ room_form.excel_sheet_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Subtitlu</label>
+              {{ room_form.subtitle }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Iconiță</label>
+              {{ room_form.icon_name }}
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold">Ordine</label>
+              {{ room_form.display_order }}
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">Fișier 3D (.glb)</label>
+              {{ room_form.model_3d_file }}
+            </div>
+            <div class="col-12 mt-2">
+              <button type="submit" class="btn btn-sm btn-primary rounded-3">Adaugă cameră</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="list-group list-group-flush small">
+          {% for room in rooms %}
+            <div class="list-group-item px-0">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <strong>{{ room.name }}</strong>
+                  <span class="text-secondary">({{ room.shelves.count }} rafturi)</span>
+                  {% if room.model_3d_url %}
+                    <span class="badge bg-info-subtle text-info-emphasis ms-1">.glb activ</span>
+                  {% endif %}
+                </div>
+                <form method="post" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_room">
+                  <input type="hidden" name="room_id" value="{{ room.pk }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Șterge</button>
+                </form>
+              </div>
+              <form method="post" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_room_glb">
+                <input type="hidden" name="room_id" value="{{ room.pk }}">
+                <input type="file" name="model_3d_file" accept=".glb,.gltf" class="form-control form-control-sm">
+                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap rounded-3">Încarcă .glb</button>
+              </form>
+            </div>
+          {% empty %}
+            <p class="text-secondary small mb-0">Nu există camere configurate.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">Rafturi &amp; Coordonate 3D</h2>
+        <form method="post" class="border rounded-3 p-3 bg-light mb-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_shelf">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Cameră</label>
+              {{ shelf_form.room }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Cod raft</label>
+              {{ shelf_form.shelf_code }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">X</label>
+              {{ shelf_form.position_x }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Y</label>
+              {{ shelf_form.position_y }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">Z</label>
+              {{ shelf_form.position_z }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Mesh 3D</label>
+              {{ shelf_form.mesh_name }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Descriere</label>
+              {{ shelf_form.description }}
+            </div>
+            <div class="col-12 mt-2">
+              <button type="submit" class="btn btn-sm btn-primary rounded-3">Adaugă raft</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+          <table class="table table-sm align-middle small mb-0">
+            <thead>
+              <tr class="text-secondary">
+                <th>Cameră</th>
+                <th>Cod</th>
+                <th>XYZ</th>
+                <th class="text-end">Acțiune</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for shelf in shelves %}
+                <tr>
+                  <td>{{ shelf.room.name }}</td>
+                  <td class="fw-semibold">{{ shelf.shelf_code }}</td>
+                  <td class="text-secondary">{{ shelf.position_x }}, {{ shelf.position_y }}, {{ shelf.position_z }}</td>
+                  <td class="text-end">
+                    <form method="post" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_shelf">
+                      <input type="hidden" name="shelf_id" value="{{ shelf.pk }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Șterge</button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="text-secondary">Nu există rafturi definite.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ActivityLog Table -->
+  <div class="card border-0 shadow-sm rounded-4 p-4">
+    <h2 class="h5 fw-bold mb-3">Jurnal Activitate Sistem (Ultimele 50)</h2>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle small mb-0">
+        <thead>
+          <tr class="text-secondary">
+            <th>Data</th>
+            <th>Utilizator</th>
+            <th>Acțiune</th>
+            <th>Detalii</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in activity_logs %}
+            <tr>
+              <td class="text-nowrap text-secondary">{{ log.timestamp|date:"d.m.Y H:i" }}</td>
+              <td class="fw-semibold">{{ log.user.username|default:"System" }}</td>
+              <td><span class="badge bg-light text-dark border">{{ log.action }}</span></td>
+              <td class="text-secondary">{{ log.details }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-secondary">Nicio înregistrare în jurnal.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

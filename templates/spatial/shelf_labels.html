@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Etichete QR Rafturi — Bibliotheca Odyssea{% endblock %}
+
+{% block extra_css %}
+<style>
+  .labels-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .room-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .room-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+  }
+
+  .room-pill:hover {
+    border-color: #135bec;
+    color: #135bec;
+  }
+
+  .room-pill.active {
+    background: #135bec;
+    border-color: #135bec;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(19, 91, 236, 0.22);
+  }
+
+  .labels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .shelf-label-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    box-shadow: 0 2px 10px rgba(11, 28, 48, 0.04);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .shelf-label-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .shelf-label-room {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #135bec;
+    margin-bottom: 0.2rem;
+  }
+
+  .shelf-label-code {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #0b1c30;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.35rem;
+    line-height: 1.15;
+  }
+
+  .shelf-label-stats {
+    font-size: 0.78rem;
+    color: #475569;
+    margin-bottom: 0.25rem;
+  }
+
+  .shelf-label-coords {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.72rem;
+    color: #64748b;
+  }
+
+  .shelf-label-qr {
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.25rem;
+    line-height: 0;
+  }
+
+  .shelf-label-qr svg {
+    display: block;
+    width: 96px;
+    height: 96px;
+  }
+
+  @media print {
+    .stitch-navbar,
+    .stitch-subnav,
+    .stitch-footer,
+    .stitch-floating-dock,
+    .no-print {
+      display: none !important;
+    }
+
+    body,
+    main {
+      background: #ffffff !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .labels-grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+    }
+
+    .shelf-label-card {
+      border: 1px solid #94a3b8;
+      box-shadow: none;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .shelf-label-qr svg {
+      width: 82px;
+      height: 82px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-4">
+  <div class="labels-header no-print">
+    <div>
+      <h1 class="h3 mb-1 fw-semibold">Etichete QR Rafturi</h1>
+      <p class="text-muted mb-0">
+        Scanează orice etichetă pentru a deschide direct raftul în harta 3D a bibliotecii.
+      </p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <a href="{% url 'spatial:explore_3d' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-rounded fs-5">view_in_ar</span>
+        Înapoi la 3D
+      </a>
+      <button type="button" onclick="window.print()" class="btn btn-primary d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-rounded fs-5">print</span>
+        Printează Etichete (A4)
+      </button>
+    </div>
+  </div>
+
+  <div class="room-pills no-print">
+    <a href="{% url 'spatial:shelf_labels' %}" class="room-pill {% if not selected_room_slug %}active{% endif %}">
+      TOATE CAMERELE
+    </a>
+    {% for room in rooms %}
+      <a
+        href="{% url 'spatial:shelf_labels' %}?room={{ room.slug }}"
+        class="room-pill {% if selected_room_slug == room.slug %}active{% endif %}"
+      >
+        {{ room.name|upper }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if items %}
+    <div class="labels-grid">
+      {% for item in items %}
+        <article class="shelf-label-card">
+          <div class="shelf-label-meta">
+            <div class="shelf-label-room">{{ item.shelf.room.name }}</div>
+            <div class="shelf-label-code">RAFT {{ item.shelf.shelf_code }}</div>
+            <div class="shelf-label-stats">
+              <strong>{{ item.shelf.book_count }}</strong> {% if item.shelf.book_count == 1 %}carte{% else %}cărți{% endif %}
+            </div>
+            <div class="shelf-label-coords">
+              ({{ item.shelf.position_x|floatformat:2 }}, {{ item.shelf.position_y|floatformat:2 }}, {{ item.shelf.position_z|floatformat:2 }})
+            </div>
+          </div>
+          <div class="shelf-label-qr" title="{{ item.target_url }}">
+            {{ item.qr_svg|safe }}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-5 text-center text-muted">
+        Nu există rafturi pentru filtrul selectat.
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

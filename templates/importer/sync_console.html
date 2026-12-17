@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Sincronizare Excel — Bibliotheca Odyssea{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1 fw-semibold">Consolă Sincronizare Excel</h1>
+      <p class="text-muted mb-0">
+        Importă catalogul din <code>.xls</code> / <code>.xlsx</code> cu previzualizare (Dry-Run) sau exportă inventarul actual.
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{% url 'spatial:shelf_labels' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-rounded fs-5">qr_code_2</span>
+        Etichete QR Rafturi
+      </a>
+      <a href="{% url 'importer:export_csv' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-rounded fs-5">csv</span>
+        Exportă CSV
+      </a>
+      <a href="{% url 'importer:export_xlsx' %}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-rounded fs-5">download</span>
+        Exportă Catalog (.xlsx)
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-semibold mb-3 d-flex align-items-center gap-2">
+            <span class="material-symbols-rounded text-primary">upload_file</span>
+            Încărcare Fișier Catalog
+          </h2>
+
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="staged_token" value="{{ staged_token|default:'' }}">
+
+            <div class="mb-3">
+              <label for="{{ form.file.id_for_label }}" class="form-label fw-medium">
+                {{ form.file.label }}
+              </label>
+              {{ form.file }}
+              {% if form.file.help_text %}
+                <div class="form-text">{{ form.file.help_text }}</div>
+              {% endif %}
+              {% if form.file.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.file.errors|join:", " }}
+                </div>
+              {% endif %}
+              {% if staged_token and staged_filename %}
+                <div class="alert alert-info py-2 px-3 mt-2 mb-0 small d-flex align-items-center gap-2">
+                  <span class="material-symbols-rounded fs-6">task</span>
+                  <span>Fișier pregătit pentru confirmare: <strong>{{ staged_filename }}</strong></span>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button type="submit" name="action" value="dry_run" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                <span class="material-symbols-rounded fs-5">visibility</span>
+                Previzualizare (Dry-Run)
+              </button>
+              <button type="submit" name="action" value="confirm" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                <span class="material-symbols-rounded fs-5">check_circle</span>
+                Confirmă Importul
+              </button>
+            </div>
+          </form>
+
+          <hr class="my-4">
+          <div class="small text-muted">
+            <p class="mb-1 fw-medium text-body">Reguli aplicate automat:</p>
+            <ul class="mb-0 ps-3">
+              <li>Detectare automată <code>.xls</code> (xlrd) și <code>.xlsx</code> (openpyxl).</li>
+              <li>Mapare camere (<code>BIBLIOTECA</code>, <code>SUFRAGERIE</code>, <code>PRIMA CAMERĂ</code>, <code>MATE &amp; INFO</code>).</li>
+              <li>Normalizare coduri raft (<code>SUS</code>, <code>JOS</code>, <code>FATA</code>, <code>SPATE</code>, fallback <code>NEALOCAT</code>).</li>
+              <li>Cărțile cu note în Col G/H devin <code>Indisponibilă</code>, păstrând împrumuturile active din aplicație.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {% if metadata_health %}
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2">
+            <span class="material-symbols-rounded text-primary fs-5">monitoring</span>
+            Sănătate Metadate
+          </h2>
+          <div class="row g-2 text-center">
+            <div class="col-4">
+              <div class="p-2 rounded bg-body-tertiary">
+                <div class="fs-5 fw-bold">{{ metadata_health.total }}</div>
+                <div class="small text-muted">Total cărți</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-body-tertiary">
+                <div class="fs-5 fw-bold text-primary">{{ metadata_health.categorized }}</div>
+                <div class="small text-muted">Cu categorie</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-body-tertiary">
+                <div class="fs-5 fw-bold text-primary">{{ metadata_health.with_year }}</div>
+                <div class="small text-muted">Cu an</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-body-tertiary">
+                <div class="fs-5 fw-bold text-success">{{ metadata_health.with_isbn }}</div>
+                <div class="small text-muted">Cu ISBN</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-body-tertiary">
+                <div class="fs-5 fw-bold text-success">{{ metadata_health.with_cover }}</div>
+                <div class="small text-muted">Cu copertă</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded bg-body-tertiary">
+                <div class="fs-5 fw-bold text-info">{{ metadata_health.with_description }}</div>
+                <div class="small text-muted">Cu descriere</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-lg-7">
+      {% if result %}
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h5 fw-semibold mb-0">
+                {% if result.dry_run %}
+                  Rezultat Previzualizare (Dry-Run)
+                {% else %}
+                  Rezultat Import Confirmat
+                {% endif %}
+              </h2>
+              {% if result.dry_run %}
+                <span class="badge text-bg-warning">Nesalvat în baza de date</span>
+              {% else %}
+                <span class="badge text-bg-success">Salvat în baza de date</span>
+              {% endif %}
+            </div>
+
+            <div class="row g-3 text-center">
+              <div class="col-6 col-md-4">
+                <div class="p-3 rounded bg-body-tertiary">
+                  <div class="fs-4 fw-bold">{{ result.rooms_count }}</div>
+                  <div class="small text-muted">Camere procesate</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 rounded bg-body-tertiary">
+                  <div class="fs-4 fw-bold">{{ result.shelves_created }}</div>
+                  <div class="small text-muted">Rafturi noi</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 rounded bg-body-tertiary">
+                  <div class="fs-4 fw-bold text-success">{{ result.books_created }}</div>
+                  <div class="small text-muted">Cărți create</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 rounded bg-body-tertiary">
+                  <div class="fs-4 fw-bold text-primary">{{ result.books_updated }}</div>
+                  <div class="small text-muted">Cărți actualizate</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 rounded bg-body-tertiary">
+                  <div class="fs-4 fw-bold text-secondary">{{ result.books_skipped }}</div>
+                  <div class="small text-muted">Rânduri sărite</div>
+                </div>
+              </div>
+              <div class="col-6 col-md-4">
+                <div class="p-3 rounded bg-body-tertiary">
+                  <div class="fs-4 fw-bold text-warning">{{ result.legacy_unavailable_count }}</div>
+                  <div class="small text-muted">Note împrumut vechi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% if result.warnings %}
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+              <h3 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2 text-warning-emphasis">
+                <span class="material-symbols-rounded fs-5">warning</span>
+                Avertismente ({{ result.warnings|length }})
+              </h3>
+              <div class="table-responsive" style="max-height: 240px;">
+                <table class="table table-sm table-hover mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>#</th>
+                      <th>Detalii</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for warning in result.warnings %}
+                      <tr>
+                        <td class="text-muted">{{ forloop.counter }}</td>
+                        <td>{{ warning }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+
+        {% if result.sample_rows %}
+          <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+              <h3 class="h6 fw-semibold mb-3">Eșantion rânduri procesate</h3>
+              <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Cameră</th>
+                      <th>Raft</th>
+                      <th>Titlu</th>
+                      <th>Autor</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for row in result.sample_rows %}
+                      <tr>
+                        <td><span class="small">{{ row.room }}</span></td>
+                        <td><code>{{ row.shelf_code }}</code></td>
+                        <td>
+                          {{ row.title }}
+                          {% if row.volume_details %}
+                            <span class="badge text-bg-light border">{{ row.volume_details }}</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-muted small">{{ row.author|default:"—" }}</td>
+                        <td>
+                          {% if row.status == "AVAILABLE" %}
+                            <span class="badge text-bg-success">La raft</span>
+                          {% elif row.status == "BORROWED" %}
+                            <span class="badge text-bg-primary">Împrumutată</span>
+                          {% else %}
+                            <span class="badge text-bg-secondary" title="{{ row.legacy_loan_note }}">Indisponibilă</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body p-5 d-flex flex-column justify-content-center align-items-center text-center text-muted">
+            <span class="material-symbols-rounded mb-3" style="font-size: 3rem;">sync_alt</span>
+            <h2 class="h5 text-body fw-semibold">Nicio sincronizare rulată încă</h2>
+            <p class="mb-0" style="max-width: 420px;">
+              Încarcă fișierul Excel în stânga și rulează mai întâi o previzualizare (Dry-Run) pentru a verifica statisticile și avertismentele înainte de salvare.
+            </p>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

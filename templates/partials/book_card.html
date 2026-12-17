@@ -1,0 +1,113 @@
+<article class="stitch-book-card">
+  <!-- Top row: Shelf mono pill + Status badge -->
+  <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+    <span class="stitch-shelf-pill">
+      RAFT {% if book.shelf %}{{ book.shelf.shelf_code }}{% else %}N/A{% endif %}
+    </span>
+
+    {% if book.status == 'AVAILABLE' %}
+      <span class="stitch-badge stitch-badge-available">
+        <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
+        La raft
+      </span>
+    {% elif book.status == 'BORROWED' %}
+      <span class="stitch-badge stitch-badge-borrowed">
+        <span class="material-symbols-outlined" style="font-size: 14px;">person_outline</span>
+        Împrumutată
+      </span>
+    {% else %}
+      <span class="stitch-badge stitch-badge-unavailable">
+        <span class="material-symbols-outlined" style="font-size: 14px;">block</span>
+        Indisponibilă
+      </span>
+    {% endif %}
+  </div>
+
+  <!-- Title & Author -->
+  <div class="mb-2">
+    {% if is_active_user %}
+      <a href="{% url 'catalog:book_detail' book.id %}" class="stitch-book-title mb-1">
+        {{ book.title }}
+      </a>
+    {% else %}
+      <div class="stitch-book-title mb-1">{{ book.title }}</div>
+    {% endif %}
+    <div class="text-secondary small text-truncate">{{ book.display_author }}</div>
+    {% if book.volume_details %}
+      <div class="text-muted" style="font-size: 0.75rem;">{{ book.volume_details }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Inner Metadata Panel (NO due_date / NO overdue) -->
+  <div class="stitch-book-meta-box {% if book.status == 'BORROWED' %}borrowed{% endif %} mb-3 mt-auto">
+    {% if book.status == 'BORROWED' %}
+      {% if book.current_loan %}
+        <div class="fw-semibold text-truncate">
+          {{ book.current_loan.user.username }}
+        </div>
+        <div style="font-size: 0.74rem;">
+          Împrumutat din {{ book.current_loan.borrow_date|date:"d.m.Y" }}
+        </div>
+      {% elif book.legacy_loan_note %}
+        <div class="fw-semibold text-truncate">{{ book.legacy_loan_note }}</div>
+      {% else %}
+        <div>Împrumut activ</div>
+      {% endif %}
+    {% elif book.status == 'UNAVAILABLE' %}
+      <div>{{ book.physical_note|default:"Momentan indisponibilă la raft" }}</div>
+    {% else %}
+      <div>{{ book.physical_note|default:"Disponibilă pentru împrumut" }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Bottom Action Row -->
+  <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+    {% if is_guest_mode %}
+      <span class="badge bg-light text-secondary border fw-normal py-2 px-2 flex-grow-1 text-center" style="font-size: 0.74rem;">
+        Autentifică-te pentru împrumut
+      </span>
+    {% else %}
+      <div class="flex-grow-1">
+        {% if book.status == 'AVAILABLE' %}
+          {% if not user_has_active_loan %}
+            <form method="post" action="{% url 'borrowing:borrow' book.id %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-stitch-primary btn-sm w-100">
+                Împrumută
+              </button>
+            </form>
+          {% else %}
+            <button type="button" class="btn btn-stitch-outline btn-sm w-100" disabled title="Ai deja un împrumut activ">
+              Împrumut activ
+            </button>
+          {% endif %}
+        {% elif book.status == 'BORROWED' and book.current_loan %}
+          {% if book.current_loan.user_id == request.user.id or can_manage %}
+            <form method="post" action="{% url 'borrowing:return' book.current_loan.id %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-stitch-return btn-sm w-100">
+                Restituie
+              </button>
+            </form>
+          {% else %}
+            <span class="text-muted small d-block text-center">Împrumutată</span>
+          {% endif %}
+        {% else %}
+          <span class="text-muted small d-block text-center">Indisponibilă</span>
+        {% endif %}
+      </div>
+
+      <a href="{% url 'catalog:book_detail' book.id %}"
+         class="btn btn-stitch-outline btn-sm px-2"
+         title="Detalii carte">
+        <span class="material-symbols-outlined fs-6">info</span>
+      </a>
+    {% endif %}
+
+    <a href="{% url 'spatial:explore_3d' %}?book={{ book.id }}"
+       class="btn btn-stitch-outline btn-sm px-2"
+       title="Localizează în 3D">
+      <span class="material-symbols-outlined fs-6 text-primary">deployed_code</span>
+    </a>
+  </div>
+</article>

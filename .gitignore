@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+db.sqlite3
+.env
+staticfiles/
+media/covers/*
+!media/covers/.gitkeep
+media/models_3d/*
+!media/models_3d/.gitkeep
+.DS_Store

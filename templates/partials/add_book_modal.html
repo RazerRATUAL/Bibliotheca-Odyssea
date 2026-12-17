@@ -1,0 +1,83 @@
+<div class="modal fade" id="addBookModal" tabindex="-1" aria-labelledby="addBookModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content stitch-modal-content">
+      <div class="modal-header border-bottom px-4 py-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="stitch-brand-badge" style="width: 34px; height: 34px;">
+            <span class="material-symbols-outlined fs-6">library_add</span>
+          </span>
+          <div>
+            <h5 class="modal-title font-display fw-bold mb-0" id="addBookModalLabel">
+              Adaugă Carte în Bibliotecă
+            </h5>
+            <div class="text-muted" style="font-size: 0.78rem;">
+              Completează locația pe raft și detaliile volumului
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+      </div>
+
+      <form method="post" action="{% url 'catalog:book_create' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-body px-4 py-3">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Cameră</label>
+              {{ add_book_form.room }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Cod Raft</label>
+              {{ add_book_form.shelf_code }}
+            </div>
+
+            <div class="col-md-8">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Titlu Carte *</label>
+              {{ add_book_form.title }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Volum / Detalii</label>
+              {{ add_book_form.volume_details }}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Autor</label>
+              {{ add_book_form.author }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Categorie</label>
+              {{ add_book_form.category }}
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-secondary text-uppercase">ISBN</label>
+              {{ add_book_form.isbn }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-secondary text-uppercase">An Publicare</label>
+              {{ add_book_form.publication_year }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Status</label>
+              {{ add_book_form.status }}
+            </div>
+
+            <div class="col-12">
+              <label class="form-label small fw-bold text-secondary text-uppercase">Notă Fizică</label>
+              {{ add_book_form.physical_note }}
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top px-4 py-3">
+          <button type="button" class="btn btn-stitch-outline px-3" data-bs-dismiss="modal">
+            Anulează
+          </button>
+          <button type="submit" class="btn btn-stitch-primary px-4">
+            Salvează în Catalog
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

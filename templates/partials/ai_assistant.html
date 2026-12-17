@@ -1,0 +1,68 @@
+<!-- Unified Floating Bottom-Right Dock (Explore 3D + Asistent Cărți AI) -->
+<div class="stitch-floating-dock" data-assistant-endpoint="{% url 'catalog:api_assistant_chat' %}">
+  <a href="{% url 'spatial:explore_3d' %}" class="stitch-floating-3d-pill" title="Deschide Vizualizatorul 3D">
+    <span class="material-symbols-outlined fs-5">view_in_ar</span>
+    <span class="d-none d-sm-inline">Explorează 3D</span>
+  </a>
+
+  <button type="button" id="aiAssistantToggle" class="stitch-ai-fab" aria-expanded="false" aria-controls="aiAssistantDrawer">
+    <span class="material-symbols-outlined fs-5">smart_toy</span>
+    <span>Asistent Cărți AI</span>
+    <span class="stitch-ai-dot" aria-hidden="true"></span>
+  </button>
+</div>
+
+<!-- Glassmorphic AI Book Assistant Chat Drawer -->
+<aside id="aiAssistantDrawer" class="stitch-ai-drawer d-none" aria-hidden="true" aria-label="Asistent Cărți AI">
+  <div class="stitch-ai-header">
+    <div class="d-flex align-items-center gap-2">
+      <div class="stitch-ai-avatar">
+        <span class="material-symbols-outlined">auto_stories</span>
+      </div>
+      <div>
+        <div class="fw-bold text-dark lh-sm" style="font-size: 0.95rem;">Asistent Cărți AI</div>
+        <div class="d-flex align-items-center gap-1" style="font-size: 0.72rem; color: var(--stitch-text-secondary);">
+          <span class="stitch-live-dot" style="width: 6px; height: 6px;"></span>
+          <span id="aiAssistantModeLabel">Catalog + Web Live</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-1">
+      <button type="button" id="aiAssistantClear" class="btn btn-sm btn-light rounded-circle p-1" title="Șterge conversația">
+        <span class="material-symbols-outlined fs-6">delete_sweep</span>
+      </button>
+      <button type="button" id="aiAssistantClose" class="btn btn-sm btn-light rounded-circle p-1" title="Închide">
+        <span class="material-symbols-outlined fs-6">close</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="aiAssistantMessages" class="stitch-ai-messages"></div>
+
+  <div id="aiAssistantSuggestions" class="stitch-ai-suggestions">
+    <button type="button" class="stitch-ai-chip" data-prompt="Despre ce este Baltagul?">Despre ce este Baltagul?</button>
+    <button type="button" class="stitch-ai-chip" data-prompt="Cine a fost Mircea Eliade?">Cine a fost Mircea Eliade?</button>
+    <button type="button" class="stitch-ai-chip" data-prompt="Recomandă-mi o carte de informatică">Recomandări informatică</button>
+    <button type="button" class="stitch-ai-chip" data-prompt="Câte cărți sunt disponibile?">Statistici catalog</button>
+    <button type="button" class="stitch-ai-chip" data-prompt="Care sunt regulile de împrumut?">Reguli împrumut</button>
+  </div>
+
+  <form id="aiAssistantForm" class="stitch-ai-form">
+    <input
+      type="text"
+      id="aiAssistantInput"
+      class="form-control stitch-ai-input"
+      placeholder="Întreabă despre o carte, autor sau raft..."
+      maxlength="500"
+      autocomplete="off"
+      required
+    >
+    <button type="submit" id="aiAssistantSend" class="btn btn-stitch-primary stitch-ai-send" aria-label="Trimite">
+      <span class="material-symbols-outlined fs-5">send</span>
+    </button>
+  </form>
+  <div class="stitch-ai-footnote">
+    Catalog local + Wikipedia &amp; Open Library Live (fără cheie API)
+  </div>
+</aside>

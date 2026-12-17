@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autentificare — Bibliotheca Odyssea</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300..600" rel="stylesheet">
+  <style>
+    :root {
+      --stitch-bg: #f8f9ff;
+      --stitch-surface: #ffffff;
+      --stitch-primary: #003da6;
+      --stitch-primary-hover: #002d7d;
+      --stitch-primary-soft: #eef3ff;
+      --stitch-ink: #121826;
+      --stitch-muted: #5b6478;
+      --stitch-border: #e4e9f5;
+    }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #eaf0ff 0%, var(--stitch-bg) 52%, #f3f6ff 100%);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--stitch-ink);
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, .brand-title {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .auth-card {
+      max-width: 440px;
+      width: 100%;
+      background: var(--stitch-surface);
+      border: 1px solid var(--stitch-border);
+    }
+    .emblem-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #003da6 0%, #1c5ed6 100%);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 12px 24px -8px rgba(0, 61, 166, 0.45);
+    }
+    .emblem-lock {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: var(--stitch-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+    .segmented-tabs {
+      background: #f1f4fb;
+      border-radius: 12px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .segmented-tab {
+      text-align: center;
+      padding: 0.55rem 0.75rem;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      color: var(--stitch-muted);
+      transition: all 0.15s ease;
+    }
+    .segmented-tab.active {
+      background: #ffffff;
+      color: var(--stitch-primary);
+      box-shadow: 0 1px 3px rgba(18, 24, 38, 0.08);
+    }
+    .btn-royal {
+      background: var(--stitch-primary);
+      border-color: var(--stitch-primary);
+      color: #ffffff;
+      font-weight: 600;
+      padding: 0.72rem 1rem;
+      border-radius: 12px;
+    }
+    .btn-royal:hover, .btn-royal:focus {
+      background: var(--stitch-primary-hover);
+      border-color: var(--stitch-primary-hover);
+      color: #ffffff;
+    }
+    .form-control {
+      border-radius: 10px;
+      border-color: var(--stitch-border);
+      padding: 0.65rem 0.85rem;
+    }
+    .form-control:focus {
+      border-color: var(--stitch-primary);
+      box-shadow: 0 0 0 3px rgba(0, 61, 166, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <main class="flex-grow-1 d-flex align-items-center justify-content-center p-3 p-md-4">
+    <div class="auth-card rounded-4 shadow-lg p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="emblem-badge mb-3">
+          <span class="material-symbols-outlined" style="font-size: 30px;">menu_book</span>
+          <span class="emblem-lock">
+            <span class="material-symbols-outlined" style="font-size: 14px;">lock</span>
+          </span>
+        </div>
+        <h1 class="h4 fw-bold mb-1">Bibliotheca Odyssea</h1>
+        <p class="text-secondary small mb-0">Catalog digital &amp; orientare 3D în bibliotecă</p>
+      </div>
+
+      <div class="segmented-tabs mb-4" role="tablist">
+        <a href="{% url 'accounts:login' %}" class="segmented-tab active" aria-current="page">Autentificare</a>
+        <a href="{% url 'accounts:register' %}" class="segmented-tab">Înregistrare</a>
+      </div>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} rounded-3 small py-2 px-3" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if account_status_alert == "PENDING" %}
+        <div class="alert alert-warning rounded-3 small d-flex align-items-start gap-2" role="alert">
+          <span class="material-symbols-outlined" style="font-size: 20px;">hourglass_top</span>
+          <div>
+            <strong>Cont în așteptare (PENDING):</strong> {{ status_message }}
+          </div>
+        </div>
+      {% elif account_status_alert == "REJECTED" %}
+        <div class="alert alert-danger rounded-3 small d-flex align-items-start gap-2" role="alert">
+          <span class="material-symbols-outlined" style="font-size: 20px;">block</span>
+          <div>
+            <strong>Cont respins (REJECTED):</strong> {{ status_message }}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger rounded-3 small py-2 px-3" role="alert">
+          {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div class="mb-3">
+          <label for="{{ form.username.id_for_label }}" class="form-label small fw-semibold">
+            Nume utilizator sau Email
+          </label>
+          {{ form.username }}
+          {% if form.username.errors %}
+            <div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-3">
+          <label for="id_password" class="form-label small fw-semibold">Parolă</label>
+          <div class="input-group">
+            {{ form.password }}
+            <button type="button" class="btn btn-outline-secondary" id="togglePasswordBtn" aria-label="Afișează parola" style="border-color: var(--stitch-border); border-radius: 0 10px 10px 0;">
+              <span class="material-symbols-outlined align-middle" id="togglePasswordIcon" style="font-size: 19px;">visibility</span>
+            </button>
+          </div>
+          {% if form.password.errors %}
+            <div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>
+          {% endif %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check">
+            {{ form.remember_me }}
+            <label for="{{ form.remember_me.id_for_label }}" class="form-check-label small text-secondary">
+              Menține sesiunea activă
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-royal w-100">
+          Deschide Biblioteca &rarr;
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="text-center pb-4 px-3">
+    <div class="small text-secondary d-inline-flex align-items-center gap-2">
+      <span class="material-symbols-outlined" style="font-size: 16px;">database</span>
+      <span>PostgreSQL · <strong>{{ total_books|default:0 }}</strong> cărți indexate</span>
+    </div>
+  </footer>
+
+  <script>
+    const toggleBtn = document.getElementById("togglePasswordBtn");
+    const passwordInput = document.getElementById("id_password");
+    const toggleIcon = document.getElementById("togglePasswordIcon");
+    if (toggleBtn && passwordInput && toggleIcon) {
+      toggleBtn.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+        toggleIcon.textContent = isHidden ? "visibility_off" : "visibility";
+      });
+    }
+  </script>
+</body>
+</html>

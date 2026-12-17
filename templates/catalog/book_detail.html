@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block title %}{{ book.title }} · Bibliotheca Odyssea{% endblock %}
+
+{% block content %}
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item">
+        <a href="{% url 'catalog:dashboard' %}" class="text-decoration-none">Catalog</a>
+      </li>
+      {% if book.shelf and book.shelf.room %}
+        <li class="breadcrumb-item">
+          <a href="{% url 'catalog:dashboard' %}?room={{ book.shelf.room.slug }}" class="text-decoration-none">
+            {{ book.shelf.room.name }}
+          </a>
+        </li>
+      {% endif %}
+      <li class="breadcrumb-item active text-truncate" aria-current="page">{{ book.title }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Left Column: Cover & Quick Actions -->
+    <div class="col-12 col-md-4 col-lg-3">
+      <div class="stitch-card p-3 text-center mb-3">
+        {% if book.cover_image %}
+          <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="img-fluid rounded-3 shadow-sm mb-3" style="max-height: 320px; object-fit: cover;">
+        {% elif book.cover_image_url %}
+          <img src="{{ book.cover_image_url }}" alt="{{ book.title }}" class="img-fluid rounded-3 shadow-sm mb-3" style="max-height: 320px; object-fit: cover;">
+        {% else %}
+          <div class="rounded-3 d-flex flex-column align-items-center justify-content-center mb-3 p-4"
+               style="height: 260px; background: linear-gradient(135deg, var(--stitch-subtle-blue), #DCE7FE); color: var(--stitch-primary);">
+            <span class="material-symbols-outlined mb-2" style="font-size: 56px;">menu_book</span>
+            <span class="small fw-semibold">Fără copertă</span>
+          </div>
+        {% endif %}
+
+        <!-- 3D Locate Button -->
+        <a href="{% url 'spatial:explore_3d' %}?book={{ book.id }}"
+           class="btn btn-stitch-outline w-100 d-inline-flex align-items-center justify-content-center gap-2 mb-2">
+          <span class="material-symbols-outlined fs-5 text-primary">deployed_code</span>
+          Localizează în 3D
+        </a>
+
+        <!-- Borrow / Return CTA -->
+        {% if book.status == 'AVAILABLE' %}
+          {% if not user_has_active_loan %}
+            <form method="post" action="{% url 'borrowing:borrow' book.id %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-stitch-primary w-100">
+                Împrumută această carte
+              </button>
+            </form>
+          {% else %}
+            <button type="button" class="btn btn-stitch-outline w-100" disabled>
+              Ai deja un împrumut activ
+            </button>
+          {% endif %}
+        {% elif book.status == 'BORROWED' and active_loan %}
+          {% if active_loan.user_id == request.user.id or can_manage %}
+            <form method="post" action="{% url 'borrowing:return' active_loan.id %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-stitch-return w-100">
+                Restituie cartea
+              </button>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% if can_manage %}
+        <div class="stitch-card p-3 d-flex flex-column gap-2">
+          <div class="small fw-bold text-secondary text-uppercase mb-1">Acțiuni Manager</div>
+          <button type="button"
+                  id="btn-enrich-metadata"
+                  data-enrich-url="{% url 'catalog:api_enrich' book.id %}"
+                  class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center justify-content-center gap-1">
+            <span class="material-symbols-outlined fs-6 text-primary">auto_fix_high</span>
+            Îmbogățește metadate API
+          </button>
+
+          <button type="button"
+                  class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center justify-content-center gap-1"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editBookModal">
+            <span class="material-symbols-outlined fs-6">edit</span>
+            Editează detalii
+          </button>
+
+          <form method="post" action="{% url 'catalog:book_delete' book.id %}" class="m-0"
+                onsubmit="return confirm('Sigur dorești să ștergi această carte din catalog?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded-3">
+              Șterge cartea
+            </button>
+          </form>
+
+          <div id="enrich-status-msg" class="alert small py-2 px-2 mb-0 d-none" role="alert"></div>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column: Metadata & Borrowing History -->
+    <div class="col-12 col-md-8 col-lg-9">
+      <div class="stitch-card p-4 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="stitch-shelf-pill">
+              {% if book.shelf %}{{ book.shelf.room.name }} · RAFT {{ book.shelf.shelf_code }}{% else %}Fără raft{% endif %}
+            </span>
+            {% if book.status == 'AVAILABLE' %}
+              <span class="stitch-badge stitch-badge-available">La raft</span>
+            {% elif book.status == 'BORROWED' %}
+              <span class="stitch-badge stitch-badge-borrowed">Împrumutată</span>
+            {% else %}
+              <span class="stitch-badge stitch-badge-unavailable">Indisponibilă</span>
+            {% endif %}
+          </div>
+          {% if book.isbn %}
+            <span class="font-mono small text-muted">ISBN: {{ book.isbn }}</span>
+          {% endif %}
+        </div>
+
+        <h2 class="font-display fw-bold mb-1">{{ book.title }}</h2>
+        <p class="text-secondary fs-6 mb-3">{{ book.display_author }}</p>
+
+        {% if book.status == 'BORROWED' and active_loan %}
+          <div class="stitch-book-meta-box borrowed mb-3">
+            <strong>Împrumut activ:</strong> {{ active_loan.user.username }} ·
+            Împrumutat din {{ active_loan.borrow_date|date:"d.m.Y" }}
+          </div>
+        {% endif %}
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6 col-md-4">
+            <div class="text-muted small">Categorie</div>
+            <div class="fw-semibold">{{ book.category|default:"—" }}</div>
+          </div>
+          <div class="col-sm-6 col-md-4">
+            <div class="text-muted small">An publicare</div>
+            <div class="fw-semibold font-mono">{{ book.publication_year|default:"—" }}</div>
+          </div>
+          <div class="col-sm-6 col-md-4">
+            <div class="text-muted small">Volum / Detalii</div>
+            <div class="fw-semibold">{{ book.volume_details|default:"—" }}</div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted small">Notă fizică</div>
+            <div class="fw-semibold">{{ book.physical_note|default:"—" }}</div>
+          </div>
+        </div>
+
+        {% if book.description %}
+          <hr class="border-light-subtle">
+          <h6 class="font-display fw-bold mb-2">Descriere</h6>
+          <p class="text-secondary mb-0" style="white-space: pre-line;">{{ book.description }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Borrowing History -->
+      <div class="stitch-card p-4">
+        <h5 class="font-display fw-bold mb-3">Istoric Împrumuturi</h5>
+        {% if borrowing_history %}
+          <div class="table-responsive">
+            <table class="table table-sm stitch-excel-table mb-0">
+              <thead>
+                <tr>
+                  <th>Utilizator</th>
+                  <th>Data împrumutului</th>
+                  <th>Data restituirii</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for rec in borrowing_history %}
+                  <tr>
+                    <td class="fw-semibold">{{ rec.user.username }}</td>
+                    <td class="font-mono">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
+                    <td class="font-mono">
+                      {% if rec.return_date %}{{ rec.return_date|date:"d.m.Y H:i" }}{% else %}—{% endif %}
+                    </td>
+                    <td>
+                      {% if rec.status == 'ACTIVE' %}
+                        <span class="stitch-badge stitch-badge-borrowed">Activ</span>
+                      {% else %}
+                        <span class="stitch-badge stitch-badge-available">Restituit</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0">Această carte nu are încă înregistrări de împrumut.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal (Manager / Admin) -->
+  {% if can_manage and edit_form %}
+    <div class="modal fade" id="editBookModal" tabindex="-1" aria-labelledby="editBookModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content stitch-modal-content">
+          <div class="modal-header border-bottom px-4 py-3">
+            <h5 class="modal-title font-display fw-bold mb-0" id="editBookModalLabel">Editează Carte</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+          </div>
+          <form method="post" action="{% url 'catalog:book_edit' book.id %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="modal-body px-4 py-3">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Cameră</label>
+                  {{ edit_form.room }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Cod Raft</label>
+                  {{ edit_form.shelf_code }}
+                </div>
+                <div class="col-md-8">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Titlu Carte *</label>
+                  {{ edit_form.title }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Volum / Detalii</label>
+                  {{ edit_form.volume_details }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Autor</label>
+                  {{ edit_form.author }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Categorie</label>
+                  {{ edit_form.category }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">ISBN</label>
+                  {{ edit_form.isbn }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">An Publicare</label>
+                  {{ edit_form.publication_year }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Status</label>
+                  {{ edit_form.status }}
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Notă Fizică</label>
+                  {{ edit_form.physical_note }}
+                </div>
+                <div class="col-12">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Descriere</label>
+                  {{ edit_form.description }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">Imagine Copertă</label>
+                  {{ edit_form.cover_image }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold text-secondary text-uppercase">URL Copertă</label>
+                  {{ edit_form.cover_image_url }}
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+              <button type="button" class="btn btn-stitch-outline px-3" data-bs-dismiss="modal">Anulează</button>
+              <button type="submit" class="btn btn-stitch-primary px-4">Salvează modificările</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
