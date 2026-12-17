@@ -2,10 +2,143 @@
 
 {% block title %}{{ book.title }} · Bibliotheca Odyssea{% endblock %}
 
+{% block extra_css %}
+<style>
+  @media screen {
+    .bo-text-primary { color: var(--bo-text, #0F172A) !important; }
+    .bo-text-secondary { color: var(--bo-text-secondary, #475569) !important; }
+    .bo-text-muted { color: var(--bo-text-muted, #64748B) !important; }
+
+    .bo-breadcrumb .breadcrumb-item,
+    .bo-breadcrumb .breadcrumb-item a {
+      color: var(--bo-text-secondary, #475569);
+    }
+
+    .bo-breadcrumb .breadcrumb-item a:hover {
+      color: var(--bo-primary, #1446E6);
+    }
+
+    .bo-breadcrumb .breadcrumb-item.active {
+      color: var(--bo-text, #0F172A);
+    }
+
+    .bo-breadcrumb .breadcrumb-item + .breadcrumb-item::before {
+      color: var(--bo-text-muted, #64748B);
+    }
+
+    /* Editorial Cover Frame */
+    .bo-cover-frame {
+      position: relative;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.92));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      box-shadow: var(--bo-shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.08));
+    }
+
+    .bo-cover-img {
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .bo-cover-placeholder {
+      height: 270px;
+      border-radius: 12px;
+      background: var(--bo-primary-soft, rgba(20, 70, 230, 0.06));
+      border: 1px dashed var(--bo-border, rgba(15, 23, 42, 0.16));
+      color: var(--bo-primary, #1446E6);
+    }
+
+    .bo-3d-cta {
+      border-color: var(--bo-primary, #1446E6) !important;
+      color: var(--bo-primary, #1446E6) !important;
+    }
+
+    .bo-3d-cta:hover {
+      background: var(--bo-primary, #1446E6) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Telemetry Tiles */
+    .bo-telemetry-tile {
+      background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.88));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.09));
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      height: 100%;
+    }
+
+    .bo-telemetry-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bo-accent, #C97A2B);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
+    .bo-telemetry-value {
+      color: var(--bo-text, #0F172A);
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .stitch-book-meta-box.borrowed {
+      background: rgba(225, 29, 72, 0.07);
+      border: 1px solid rgba(225, 29, 72, 0.26);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      color: var(--bo-text, #0F172A);
+    }
+
+    [data-theme="dark"] .stitch-book-meta-box.borrowed {
+      background: rgba(225, 29, 72, 0.16);
+      border-color: rgba(251, 113, 133, 0.34);
+    }
+
+    /* Theme-Aware Edit Modal */
+    .stitch-modal-content {
+      background: var(--bo-surface-elevated, #FFFFFF) !important;
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.12)) !important;
+      border-radius: 18px;
+      color: var(--bo-text, #0F172A);
+    }
+
+    .stitch-modal-content .modal-header,
+    .stitch-modal-content .modal-footer {
+      border-color: var(--bo-border, rgba(15, 23, 42, 0.10)) !important;
+    }
+
+    [data-theme="dark"] .stitch-modal-content .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    .stitch-modal-content .form-control,
+    .stitch-modal-content .form-select {
+      background: var(--bo-surface, rgba(255, 255, 255, 0.9));
+      border-color: var(--bo-border, rgba(15, 23, 42, 0.14));
+      color: var(--bo-text, #0F172A);
+    }
+
+    .stitch-modal-content .form-control:focus,
+    .stitch-modal-content .form-select:focus {
+      border-color: var(--bo-primary, #1446E6);
+      box-shadow: 0 0 0 3px var(--bo-primary-soft, rgba(20, 70, 230, 0.14));
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
   <!-- Breadcrumb -->
   <nav aria-label="breadcrumb" class="mb-3">
-    <ol class="breadcrumb small mb-0">
+    <ol class="breadcrumb bo-breadcrumb small mb-0">
       <li class="breadcrumb-item">
         <a href="{% url 'catalog:dashboard' %}" class="text-decoration-none">Catalog</a>
       </li>
@@ -24,22 +157,23 @@
     <!-- Left Column: Cover & Quick Actions -->
     <div class="col-12 col-md-4 col-lg-3">
       <div class="stitch-card p-3 text-center mb-3">
-        {% if book.cover_image %}
-          <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="img-fluid rounded-3 shadow-sm mb-3" style="max-height: 320px; object-fit: cover;">
-        {% elif book.cover_image_url %}
-          <img src="{{ book.cover_image_url }}" alt="{{ book.title }}" class="img-fluid rounded-3 shadow-sm mb-3" style="max-height: 320px; object-fit: cover;">
-        {% else %}
-          <div class="rounded-3 d-flex flex-column align-items-center justify-content-center mb-3 p-4"
-               style="height: 260px; background: linear-gradient(135deg, var(--stitch-subtle-blue), #DCE7FE); color: var(--stitch-primary);">
-            <span class="material-symbols-outlined mb-2" style="font-size: 56px;">menu_book</span>
-            <span class="small fw-semibold">Fără copertă</span>
-          </div>
-        {% endif %}
+        <div class="bo-cover-frame mb-3">
+          {% if book.cover_image %}
+            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="bo-cover-img">
+          {% elif book.cover_image_url %}
+            <img src="{{ book.cover_image_url }}" alt="{{ book.title }}" class="bo-cover-img">
+          {% else %}
+            <div class="bo-cover-placeholder d-flex flex-column align-items-center justify-content-center p-4">
+              <span class="material-symbols-outlined mb-2" style="font-size: 56px;">menu_book</span>
+              <span class="small fw-semibold bo-text-secondary">Fără copertă</span>
+            </div>
+          {% endif %}
+        </div>
 
         <!-- 3D Locate Button -->
         <a href="{% url 'spatial:explore_3d' %}?book={{ book.id }}"
-           class="btn btn-stitch-outline w-100 d-inline-flex align-items-center justify-content-center gap-2 mb-2">
-          <span class="material-symbols-outlined fs-5 text-primary">deployed_code</span>
+           class="btn btn-stitch-outline bo-3d-cta w-100 d-inline-flex align-items-center justify-content-center gap-2 mb-2">
+          <span class="material-symbols-outlined fs-5">deployed_code</span>
           Localizează în 3D
         </a>
 
@@ -71,12 +205,12 @@
 
       {% if can_manage %}
         <div class="stitch-card p-3 d-flex flex-column gap-2">
-          <div class="small fw-bold text-secondary text-uppercase mb-1">Acțiuni Manager</div>
+          <div class="small fw-bold bo-text-secondary text-uppercase font-mono mb-1" style="letter-spacing: 0.08em;">Acțiuni Manager</div>
           <button type="button"
                   id="btn-enrich-metadata"
                   data-enrich-url="{% url 'catalog:api_enrich' book.id %}"
                   class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center justify-content-center gap-1">
-            <span class="material-symbols-outlined fs-6 text-primary">auto_fix_high</span>
+            <span class="material-symbols-outlined fs-6" style="color: var(--bo-primary, #1446E6);">auto_fix_high</span>
             Îmbogățește metadate API
           </button>
 
@@ -101,11 +235,11 @@
       {% endif %}
     </div>
 
-    <!-- Right Column: Metadata & Borrowing History -->
+    <!-- Right Column: Telemetry & Borrowing History -->
     <div class="col-12 col-md-8 col-lg-9">
       <div class="stitch-card p-4 mb-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-          <div class="d-flex align-items-center gap-2">
+          <div class="d-flex flex-wrap align-items-center gap-2">
             <span class="stitch-shelf-pill">
               {% if book.shelf %}{{ book.shelf.room.name }} · RAFT {{ book.shelf.shelf_code }}{% else %}Fără raft{% endif %}
             </span>
@@ -118,49 +252,76 @@
             {% endif %}
           </div>
           {% if book.isbn %}
-            <span class="font-mono small text-muted">ISBN: {{ book.isbn }}</span>
+            <span class="font-mono small bo-text-secondary">ISBN: {{ book.isbn }}</span>
           {% endif %}
         </div>
 
-        <h2 class="font-display fw-bold mb-1">{{ book.title }}</h2>
-        <p class="text-secondary fs-6 mb-3">{{ book.display_author }}</p>
+        <h2 class="font-display fw-bold mb-1 bo-text-primary">{{ book.title }}</h2>
+        <p class="fs-6 mb-4" style="color: var(--bo-primary, #1446E6); font-weight: 500;">{{ book.display_author }}</p>
 
         {% if book.status == 'BORROWED' and active_loan %}
-          <div class="stitch-book-meta-box borrowed mb-3">
+          <div class="stitch-book-meta-box borrowed mb-4">
             <strong>Împrumut activ:</strong> {{ active_loan.user.username }} ·
             Împrumutat din {{ active_loan.borrow_date|date:"d.m.Y" }}
           </div>
         {% endif %}
 
+        <!-- Structured Telemetry Grid -->
         <div class="row g-3 mb-3">
           <div class="col-sm-6 col-md-4">
-            <div class="text-muted small">Categorie</div>
-            <div class="fw-semibold">{{ book.category|default:"—" }}</div>
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">Cameră</div>
+              <div class="bo-telemetry-value">{% if book.shelf and book.shelf.room %}{{ book.shelf.room.name }}{% else %}—{% endif %}</div>
+            </div>
           </div>
           <div class="col-sm-6 col-md-4">
-            <div class="text-muted small">An publicare</div>
-            <div class="fw-semibold font-mono">{{ book.publication_year|default:"—" }}</div>
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">Cod Raft</div>
+              <div class="bo-telemetry-value font-mono">{% if book.shelf %}{{ book.shelf.shelf_code }}{% else %}—{% endif %}</div>
+            </div>
           </div>
           <div class="col-sm-6 col-md-4">
-            <div class="text-muted small">Volum / Detalii</div>
-            <div class="fw-semibold">{{ book.volume_details|default:"—" }}</div>
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">Categorie</div>
+              <div class="bo-telemetry-value">{{ book.category|default:"—" }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-4">
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">ISBN</div>
+              <div class="bo-telemetry-value font-mono">{{ book.isbn|default:"—" }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-4">
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">An publicare</div>
+              <div class="bo-telemetry-value font-mono">{{ book.publication_year|default:"—" }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-md-4">
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">Volum / Detalii</div>
+              <div class="bo-telemetry-value">{{ book.volume_details|default:"—" }}</div>
+            </div>
           </div>
           <div class="col-12">
-            <div class="text-muted small">Notă fizică</div>
-            <div class="fw-semibold">{{ book.physical_note|default:"—" }}</div>
+            <div class="bo-telemetry-tile">
+              <div class="bo-telemetry-label">Notă fizică</div>
+              <div class="bo-telemetry-value">{{ book.physical_note|default:"—" }}</div>
+            </div>
           </div>
         </div>
 
         {% if book.description %}
-          <hr class="border-light-subtle">
-          <h6 class="font-display fw-bold mb-2">Descriere</h6>
-          <p class="text-secondary mb-0" style="white-space: pre-line;">{{ book.description }}</p>
+          <hr style="border-color: var(--bo-border, rgba(15, 23, 42, 0.10));">
+          <h6 class="font-display fw-bold mb-2 bo-text-primary">Descriere</h6>
+          <p class="bo-text-secondary mb-0" style="white-space: pre-line;">{{ book.description }}</p>
         {% endif %}
       </div>
 
       <!-- Borrowing History -->
       <div class="stitch-card p-4">
-        <h5 class="font-display fw-bold mb-3">Istoric Împrumuturi</h5>
+        <h5 class="font-display fw-bold mb-3 bo-text-primary">Istoric Împrumuturi</h5>
         {% if borrowing_history %}
           <div class="table-responsive">
             <table class="table table-sm stitch-excel-table mb-0">
@@ -175,9 +336,9 @@
               <tbody>
                 {% for rec in borrowing_history %}
                   <tr>
-                    <td class="fw-semibold">{{ rec.user.username }}</td>
-                    <td class="font-mono">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
-                    <td class="font-mono">
+                    <td class="fw-semibold bo-text-primary">{{ rec.user.username }}</td>
+                    <td class="font-mono bo-text-secondary">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
+                    <td class="font-mono bo-text-secondary">
                       {% if rec.return_date %}{{ rec.return_date|date:"d.m.Y H:i" }}{% else %}—{% endif %}
                     </td>
                     <td>
@@ -193,7 +354,7 @@
             </table>
           </div>
         {% else %}
-          <p class="text-muted small mb-0">Această carte nu are încă înregistrări de împrumut.</p>
+          <p class="bo-text-muted small mb-0">Această carte nu are încă înregistrări de împrumut.</p>
         {% endif %}
       </div>
     </div>
@@ -205,7 +366,7 @@
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content stitch-modal-content">
           <div class="modal-header border-bottom px-4 py-3">
-            <h5 class="modal-title font-display fw-bold mb-0" id="editBookModalLabel">Editează Carte</h5>
+            <h5 class="modal-title font-display fw-bold mb-0 bo-text-primary" id="editBookModalLabel">Editează Carte</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
           </div>
           <form method="post" action="{% url 'catalog:book_edit' book.id %}" enctype="multipart/form-data">
@@ -213,55 +374,55 @@
             <div class="modal-body px-4 py-3">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Cameră</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Cameră</label>
                   {{ edit_form.room }}
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Cod Raft</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Cod Raft</label>
                   {{ edit_form.shelf_code }}
                 </div>
                 <div class="col-md-8">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Titlu Carte *</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Titlu Carte *</label>
                   {{ edit_form.title }}
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Volum / Detalii</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Volum / Detalii</label>
                   {{ edit_form.volume_details }}
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Autor</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Autor</label>
                   {{ edit_form.author }}
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Categorie</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Categorie</label>
                   {{ edit_form.category }}
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">ISBN</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">ISBN</label>
                   {{ edit_form.isbn }}
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">An Publicare</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">An Publicare</label>
                   {{ edit_form.publication_year }}
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Status</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Status</label>
                   {{ edit_form.status }}
                 </div>
                 <div class="col-12">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Notă Fizică</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Notă Fizică</label>
                   {{ edit_form.physical_note }}
                 </div>
                 <div class="col-12">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Descriere</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Descriere</label>
                   {{ edit_form.description }}
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">Imagine Copertă</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">Imagine Copertă</label>
                   {{ edit_form.cover_image }}
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label small fw-bold text-secondary text-uppercase">URL Copertă</label>
+                  <label class="form-label small fw-bold bo-text-secondary text-uppercase">URL Copertă</label>
                   {{ edit_form.cover_image_url }}
                 </div>
               </div>

@@ -6,7 +6,7 @@
         <span class="material-symbols-outlined fs-5">auto_stories</span>
       </span>
       <div class="d-flex flex-column lh-sm">
-        <span class="font-display fw-bold fs-6 text-dark">Bibliotheca</span>
+        <span class="font-display fw-bold fs-6 bo-text-primary" style="letter-spacing: -0.02em;">Bibliotheca</span>
         <span class="text-secondary" style="font-size: 0.72rem; font-weight: 500;">Colecție Personală</span>
       </div>
     </a>
@@ -35,16 +35,26 @@
     <div class="d-flex align-items-center gap-2 ms-auto">
       {% if total_books is not None %}
         <div class="d-none d-xl-flex align-items-center gap-2 me-2">
-          <span class="stitch-kpi-pill">
+          <span class="stitch-kpi-pill liquid-glass-lens">
             <span class="text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.04em;">TOTAL</span>
-            <strong>{{ total_books }}</strong> Cărți
+            <strong data-count-up>{{ total_books }}</strong> Cărți
           </span>
-          <span class="stitch-kpi-pill">
+          <span class="stitch-kpi-pill liquid-glass-lens">
             <span class="text-uppercase" style="font-size: 0.68rem; letter-spacing: 0.04em;">ACTIVE</span>
-            <strong class="text-danger">{{ borrowed_books|default:0 }}</strong> Împrumutate
+            <strong class="text-danger" data-count-up>{{ borrowed_books|default:0 }}</strong> Împrumutate
           </span>
         </div>
       {% endif %}
+
+      <button
+        type="button"
+        class="bo-theme-toggle"
+        data-theme-toggle
+        aria-label="Comută tema"
+        title="Comută tema (Luminos / Întunecat)"
+      >
+        <span class="material-symbols-outlined fs-5" data-theme-icon>dark_mode</span>
+      </button>
 
       {% if request.user.is_authenticated %}
         <div class="dropdown">
@@ -57,10 +67,10 @@
             <span class="material-symbols-outlined fs-6 text-primary">account_circle</span>
             <span>{{ request.user.username }}</span>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 rounded-3 mt-2">
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-3 mt-2">
             <li class="px-3 py-2 border-bottom">
-              <div class="fw-semibold small text-dark">{{ request.user.username }}</div>
-              <div class="text-muted" style="font-size: 0.75rem;">{{ request.user.get_role_display }}</div>
+              <div class="fw-semibold small bo-text-primary">{{ request.user.username }}</div>
+              <div class="text-secondary" style="font-size: 0.75rem;">{{ request.user.get_role_display }}</div>
             </li>
             <li>
               <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'accounts:profile' %}">

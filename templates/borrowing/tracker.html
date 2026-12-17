@@ -2,25 +2,47 @@
 
 {% block title %}Împrumuturi — Bibliotheca Odyssea{% endblock %}
 
+{% block extra_css %}
+<style>
+  .bo-text-primary { color: var(--bo-text, #0F172A) !important; }
+  .bo-text-secondary { color: var(--bo-text-secondary, #475569) !important; }
+  .bo-subpanel {
+    background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.85));
+    border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+    color: var(--bo-text, #0F172A);
+  }
+  .bo-badge-count {
+    background: var(--bo-primary-soft, rgba(20, 70, 230, 0.10));
+    color: var(--bo-primary, #1446E6);
+    border: 1px solid rgba(20, 70, 230, 0.25);
+  }
+  .bo-badge-legacy {
+    background: var(--bo-accent-soft, rgba(201, 122, 43, 0.14));
+    color: var(--bo-accent, #C97A2B);
+    border: 1px solid rgba(201, 122, 43, 0.35);
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-      <h1 class="h3 fw-bold mb-1">Evidență Împrumuturi</h1>
-      <p class="text-secondary mb-0">Urmărește cartea împrumutată curent și istoricul restituirilor (fără termen-limită).</p>
+      <h1 class="h3 fw-bold mb-1 bo-text-primary">Evidență Împrumuturi</h1>
+      <p class="mb-0 bo-text-secondary">Urmărește cartea împrumutată curent și istoricul restituirilor (fără termen-limită).</p>
     </div>
   </div>
 
   <!-- Current User Active Borrowing -->
-  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-    <h2 class="h5 fw-bold mb-3">Împrumutul Meu Activ</h2>
+  <div class="stitch-card rounded-4 p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3 bo-text-primary">Împrumutul Meu Activ</h2>
     {% if user_active %}
-      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded-3 bg-light border">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 rounded-3 bo-subpanel">
         <div>
-          <div class="fw-bold fs-6">{{ user_active.book.title }}</div>
-          <div class="small text-secondary">{{ user_active.book.display_author }}</div>
-          <div class="small text-secondary mt-1">
-            Împrumutată la: <strong>{{ user_active.borrow_date|date:"d M Y, H:i" }}</strong>
+          <div class="fw-bold fs-6 bo-text-primary">{{ user_active.book.title }}</div>
+          <div class="small bo-text-secondary">{{ user_active.book.display_author }}</div>
+          <div class="small mt-1 bo-text-secondary">
+            Împrumutată la: <strong style="color: var(--bo-primary, #1446E6);">{{ user_active.borrow_date|date:"d M Y, H:i" }}</strong>
             {% if user_active.book.shelf %}
               · Locație: {{ user_active.book.shelf }}
             {% endif %}
@@ -28,14 +50,14 @@
         </div>
         <form method="post" action="{% url 'borrowing:return' user_active.pk %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn-success rounded-3">
+          <button type="submit" class="btn btn-stitch-return rounded-3">
             <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">assignment_return</span>
             Restituie cartea
           </button>
         </form>
       </div>
     {% else %}
-      <p class="text-secondary small mb-0">
+      <p class="small mb-0 bo-text-secondary">
         Nu ai niciun împrumut activ. Poți împrumuta o carte disponibilă direct din catalogul bibliotecii.
       </p>
     {% endif %}
@@ -43,16 +65,16 @@
 
   {% if request.user.can_manage_inventory %}
     <!-- Manager / Admin: All Active Borrowings -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="stitch-card rounded-4 p-4 mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold mb-0">Toate Împrumuturile Active</h2>
-        <span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ all_active|length }}</span>
+        <h2 class="h5 fw-bold mb-0 bo-text-primary">Toate Împrumuturile Active</h2>
+        <span class="badge rounded-pill px-3 bo-badge-count">{{ all_active|length }}</span>
       </div>
       {% if all_active %}
         <div class="table-responsive">
-          <table class="table align-middle small mb-0">
+          <table class="table stitch-excel-table align-middle small mb-0">
             <thead>
-              <tr class="text-secondary">
+              <tr>
                 <th>Cititor</th>
                 <th>Carte</th>
                 <th>Locație</th>
@@ -63,14 +85,14 @@
             <tbody>
               {% for rec in all_active %}
                 <tr>
-                  <td class="fw-semibold">{{ rec.user.username }}</td>
-                  <td>{{ rec.book.title }}</td>
-                  <td class="text-secondary">{{ rec.book.shelf|default:"—" }}</td>
-                  <td class="text-secondary">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
+                  <td class="fw-semibold bo-text-primary">{{ rec.user.username }}</td>
+                  <td class="bo-text-primary">{{ rec.book.title }}</td>
+                  <td class="bo-text-secondary">{{ rec.book.shelf|default:"—" }}</td>
+                  <td class="bo-text-secondary font-mono">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
                   <td class="text-end">
                     <form method="post" action="{% url 'borrowing:return' rec.pk %}">
                       {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-outline-success rounded-3">Marchează restituită</button>
+                      <button type="submit" class="btn btn-sm btn-stitch-return rounded-3">Marchează restituită</button>
                     </form>
                   </td>
                 </tr>
@@ -79,21 +101,21 @@
           </table>
         </div>
       {% else %}
-        <p class="text-secondary small mb-0">Nu există împrumuturi active în sistem.</p>
+        <p class="small mb-0 bo-text-secondary">Nu există împrumuturi active în sistem.</p>
       {% endif %}
     </div>
 
     <!-- Manager / Admin: Legacy Unavailable Books Reconciliation -->
-    <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="stitch-card rounded-4 p-4 mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h5 fw-bold mb-0">Reconciliere Împrumuturi Vechi (Excel)</h2>
-        <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3">{{ legacy_unavailable|length }}</span>
+        <h2 class="h5 fw-bold mb-0 bo-text-primary">Reconciliere Împrumuturi Vechi (Excel)</h2>
+        <span class="badge rounded-pill px-3 bo-badge-legacy">{{ legacy_unavailable|length }}</span>
       </div>
       {% if legacy_unavailable %}
         <div class="table-responsive">
-          <table class="table align-middle small mb-0">
+          <table class="table stitch-excel-table align-middle small mb-0">
             <thead>
-              <tr class="text-secondary">
+              <tr>
                 <th>Carte</th>
                 <th>Locație</th>
                 <th>Notă împrumut vechi</th>
@@ -103,13 +125,13 @@
             <tbody>
               {% for book in legacy_unavailable %}
                 <tr>
-                  <td class="fw-semibold">{{ book.title }}</td>
-                  <td class="text-secondary">{{ book.shelf|default:"—" }}</td>
-                  <td class="text-secondary">{{ book.legacy_loan_note|default:"Indisponibilă din import" }}</td>
+                  <td class="fw-semibold bo-text-primary">{{ book.title }}</td>
+                  <td class="bo-text-secondary">{{ book.shelf|default:"—" }}</td>
+                  <td class="bo-text-secondary">{{ book.legacy_loan_note|default:"Indisponibilă din import" }}</td>
                   <td class="text-end">
                     <form method="post" action="{% url 'borrowing:reconcile' book.pk %}">
                       {% csrf_token %}
-                      <button type="submit" class="btn btn-sm btn-outline-primary rounded-3">Reconciliază la raft</button>
+                      <button type="submit" class="btn btn-sm btn-stitch-outline rounded-3">Reconciliază la raft</button>
                     </form>
                   </td>
                 </tr>
@@ -118,19 +140,19 @@
           </table>
         </div>
       {% else %}
-        <p class="text-secondary small mb-0">Nu există cărți indisponibile din importul vechi.</p>
+        <p class="small mb-0 bo-text-secondary">Nu există cărți indisponibile din importul vechi.</p>
       {% endif %}
     </div>
   {% endif %}
 
   <!-- Personal History -->
-  <div class="card border-0 shadow-sm rounded-4 p-4">
-    <h2 class="h5 fw-bold mb-3">Istoric Restituiri</h2>
+  <div class="stitch-card rounded-4 p-4">
+    <h2 class="h5 fw-bold mb-3 bo-text-primary">Istoric Restituiri</h2>
     {% if user_history %}
       <div class="table-responsive">
-        <table class="table table-sm align-middle small mb-0">
+        <table class="table stitch-excel-table table-sm align-middle small mb-0">
           <thead>
-            <tr class="text-secondary">
+            <tr>
               <th>Carte</th>
               <th>Autor</th>
               <th>Împrumutată</th>
@@ -141,18 +163,18 @@
           <tbody>
             {% for rec in user_history %}
               <tr>
-                <td class="fw-semibold">{{ rec.book.title }}</td>
-                <td class="text-secondary">{{ rec.book.display_author }}</td>
-                <td class="text-secondary">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
-                <td class="text-secondary">{{ rec.return_date|date:"d.m.Y H:i" }}</td>
-                <td><span class="badge bg-success-subtle text-success">Restituită</span></td>
+                <td class="fw-semibold bo-text-primary">{{ rec.book.title }}</td>
+                <td class="bo-text-secondary">{{ rec.book.display_author }}</td>
+                <td class="bo-text-secondary font-mono">{{ rec.borrow_date|date:"d.m.Y H:i" }}</td>
+                <td class="bo-text-secondary font-mono">{{ rec.return_date|date:"d.m.Y H:i" }}</td>
+                <td><span class="stitch-badge stitch-badge-available">Restituită</span></td>
               </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     {% else %}
-      <p class="text-secondary small mb-0">Nu ai încă împrumuturi restituite.</p>
+      <p class="small mb-0 bo-text-secondary">Nu ai încă împrumuturi restituite.</p>
     {% endif %}
   </div>
 </div>

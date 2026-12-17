@@ -187,4 +187,50 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  // Gentle architectural light sheen (--mx / --my), prefers-reduced-motion safe
+  const prefersReducedMotion =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!prefersReducedMotion) {
+    const glassCards = document.querySelectorAll(
+      ".stitch-book-card, .stitch-room-card"
+    );
+    glassCards.forEach((card) => {
+      let rafId = null;
+      let lastEvent = null;
+
+      card.addEventListener(
+        "pointermove",
+        (e) => {
+          lastEvent = e;
+          if (rafId !== null) return;
+          rafId = window.requestAnimationFrame(() => {
+            rafId = null;
+            if (!lastEvent) return;
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--mx", `${lastEvent.clientX - rect.left}px`);
+            card.style.setProperty("--my", `${lastEvent.clientY - rect.top}px`);
+            card.style.setProperty("--sheen-opacity", "0.35");
+          });
+        },
+        { passive: true }
+      );
+
+      card.addEventListener(
+        "pointerleave",
+        () => {
+          if (rafId !== null) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          lastEvent = null;
+          card.style.removeProperty("--mx");
+          card.style.removeProperty("--my");
+          card.style.removeProperty("--sheen-opacity");
+        },
+        { passive: true }
+      );
+    });
+  }
 });

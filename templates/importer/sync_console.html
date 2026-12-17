@@ -2,26 +2,53 @@
 
 {% block title %}Sincronizare Excel — Bibliotheca Odyssea{% endblock %}
 
+{% block extra_css %}
+<style>
+  .bo-text-primary { color: var(--bo-text, #0F172A) !important; }
+  .bo-text-secondary { color: var(--bo-text-secondary, #475569) !important; }
+  .bo-stat-tile {
+    background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.88));
+    border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+    color: var(--bo-text, #0F172A);
+  }
+  .bo-staged-alert {
+    background: var(--bo-primary-soft, rgba(20, 70, 230, 0.08));
+    border: 1px solid rgba(20, 70, 230, 0.28);
+    color: var(--bo-text, #0F172A);
+  }
+  .bo-badge-dryrun {
+    background: var(--bo-accent-soft, rgba(201, 122, 43, 0.14));
+    color: var(--bo-accent, #C97A2B);
+    border: 1px solid rgba(201, 122, 43, 0.35);
+  }
+  .bo-badge-vol {
+    background: var(--bo-primary-soft, rgba(20, 70, 230, 0.10));
+    color: var(--bo-primary, #1446E6);
+    border: 1px solid rgba(20, 70, 230, 0.25);
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid py-4 px-lg-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-      <h1 class="h3 mb-1 fw-semibold">Consolă Sincronizare Excel</h1>
-      <p class="text-muted mb-0">
+      <h1 class="h3 mb-1 fw-semibold bo-text-primary">Consolă Sincronizare Excel</h1>
+      <p class="mb-0 bo-text-secondary">
         Importă catalogul din <code>.xls</code> / <code>.xlsx</code> cu previzualizare (Dry-Run) sau exportă inventarul actual.
       </p>
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <a href="{% url 'spatial:shelf_labels' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
-        <span class="material-symbols-rounded fs-5">qr_code_2</span>
+      <a href="{% url 'spatial:shelf_labels' %}" class="btn btn-stitch-outline d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-5">qr_code_2</span>
         Etichete QR Rafturi
       </a>
-      <a href="{% url 'importer:export_csv' %}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
-        <span class="material-symbols-rounded fs-5">csv</span>
+      <a href="{% url 'importer:export_csv' %}" class="btn btn-stitch-outline d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-5">csv</span>
         Exportă CSV
       </a>
-      <a href="{% url 'importer:export_xlsx' %}" class="btn btn-outline-primary d-inline-flex align-items-center gap-2">
-        <span class="material-symbols-rounded fs-5">download</span>
+      <a href="{% url 'importer:export_xlsx' %}" class="btn btn-stitch-primary d-inline-flex align-items-center gap-2">
+        <span class="material-symbols-outlined fs-5">download</span>
         Exportă Catalog (.xlsx)
       </a>
     </div>
@@ -29,10 +56,10 @@
 
   <div class="row g-4">
     <div class="col-12 col-lg-5">
-      <div class="card border-0 shadow-sm">
+      <div class="stitch-card rounded-4">
         <div class="card-body p-4">
-          <h2 class="h5 fw-semibold mb-3 d-flex align-items-center gap-2">
-            <span class="material-symbols-rounded text-primary">upload_file</span>
+          <h2 class="h5 fw-semibold mb-3 d-flex align-items-center gap-2 bo-text-primary">
+            <span class="material-symbols-outlined" style="color: var(--bo-primary, #1446E6);">upload_file</span>
             Încărcare Fișier Catalog
           </h2>
 
@@ -41,12 +68,12 @@
             <input type="hidden" name="staged_token" value="{{ staged_token|default:'' }}">
 
             <div class="mb-3">
-              <label for="{{ form.file.id_for_label }}" class="form-label fw-medium">
+              <label for="{{ form.file.id_for_label }}" class="form-label fw-medium bo-text-primary">
                 {{ form.file.label }}
               </label>
               {{ form.file }}
               {% if form.file.help_text %}
-                <div class="form-text">{{ form.file.help_text }}</div>
+                <div class="form-text bo-text-secondary">{{ form.file.help_text }}</div>
               {% endif %}
               {% if form.file.errors %}
                 <div class="invalid-feedback d-block">
@@ -54,28 +81,28 @@
                 </div>
               {% endif %}
               {% if staged_token and staged_filename %}
-                <div class="alert alert-info py-2 px-3 mt-2 mb-0 small d-flex align-items-center gap-2">
-                  <span class="material-symbols-rounded fs-6">task</span>
+                <div class="alert bo-staged-alert py-2 px-3 mt-2 mb-0 small d-flex align-items-center gap-2">
+                  <span class="material-symbols-outlined fs-6" style="color: var(--bo-primary, #1446E6);">task</span>
                   <span>Fișier pregătit pentru confirmare: <strong>{{ staged_filename }}</strong></span>
                 </div>
               {% endif %}
             </div>
 
             <div class="d-flex flex-wrap gap-2 mt-4">
-              <button type="submit" name="action" value="dry_run" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
-                <span class="material-symbols-rounded fs-5">visibility</span>
+              <button type="submit" name="action" value="dry_run" class="btn btn-stitch-outline d-inline-flex align-items-center gap-2">
+                <span class="material-symbols-outlined fs-5">visibility</span>
                 Previzualizare (Dry-Run)
               </button>
-              <button type="submit" name="action" value="confirm" class="btn btn-primary d-inline-flex align-items-center gap-2">
-                <span class="material-symbols-rounded fs-5">check_circle</span>
+              <button type="submit" name="action" value="confirm" class="btn btn-stitch-primary d-inline-flex align-items-center gap-2">
+                <span class="material-symbols-outlined fs-5">check_circle</span>
                 Confirmă Importul
               </button>
             </div>
           </form>
 
-          <hr class="my-4">
-          <div class="small text-muted">
-            <p class="mb-1 fw-medium text-body">Reguli aplicate automat:</p>
+          <hr class="my-4" style="border-color: var(--bo-border, rgba(15, 23, 42, 0.12));">
+          <div class="small bo-text-secondary">
+            <p class="mb-1 fw-medium bo-text-primary">Reguli aplicate automat:</p>
             <ul class="mb-0 ps-3">
               <li>Detectare automată <code>.xls</code> (xlrd) și <code>.xlsx</code> (openpyxl).</li>
               <li>Mapare camere (<code>BIBLIOTECA</code>, <code>SUFRAGERIE</code>, <code>PRIMA CAMERĂ</code>, <code>MATE &amp; INFO</code>).</li>
@@ -87,47 +114,47 @@
       </div>
 
       {% if metadata_health %}
-      <div class="card border-0 shadow-sm mt-4">
+      <div class="stitch-card rounded-4 mt-4">
         <div class="card-body p-4">
-          <h2 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2">
-            <span class="material-symbols-rounded text-primary fs-5">monitoring</span>
+          <h2 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2 bo-text-primary">
+            <span class="material-symbols-outlined fs-5" style="color: var(--bo-primary, #1446E6);">monitoring</span>
             Sănătate Metadate
           </h2>
           <div class="row g-2 text-center">
             <div class="col-4">
-              <div class="p-2 rounded bg-body-tertiary">
-                <div class="fs-5 fw-bold">{{ metadata_health.total }}</div>
-                <div class="small text-muted">Total cărți</div>
+              <div class="p-2 rounded bo-stat-tile">
+                <div class="fs-5 fw-bold bo-text-primary">{{ metadata_health.total }}</div>
+                <div class="small bo-text-secondary">Total cărți</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="p-2 rounded bg-body-tertiary">
-                <div class="fs-5 fw-bold text-primary">{{ metadata_health.categorized }}</div>
-                <div class="small text-muted">Cu categorie</div>
+              <div class="p-2 rounded bo-stat-tile">
+                <div class="fs-5 fw-bold" style="color: var(--bo-primary, #1446E6);">{{ metadata_health.categorized }}</div>
+                <div class="small bo-text-secondary">Cu categorie</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="p-2 rounded bg-body-tertiary">
-                <div class="fs-5 fw-bold text-primary">{{ metadata_health.with_year }}</div>
-                <div class="small text-muted">Cu an</div>
+              <div class="p-2 rounded bo-stat-tile">
+                <div class="fs-5 fw-bold" style="color: var(--bo-primary, #1446E6);">{{ metadata_health.with_year }}</div>
+                <div class="small bo-text-secondary">Cu an</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="p-2 rounded bg-body-tertiary">
+              <div class="p-2 rounded bo-stat-tile">
                 <div class="fs-5 fw-bold text-success">{{ metadata_health.with_isbn }}</div>
-                <div class="small text-muted">Cu ISBN</div>
+                <div class="small bo-text-secondary">Cu ISBN</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="p-2 rounded bg-body-tertiary">
+              <div class="p-2 rounded bo-stat-tile">
                 <div class="fs-5 fw-bold text-success">{{ metadata_health.with_cover }}</div>
-                <div class="small text-muted">Cu copertă</div>
+                <div class="small bo-text-secondary">Cu copertă</div>
               </div>
             </div>
             <div class="col-4">
-              <div class="p-2 rounded bg-body-tertiary">
-                <div class="fs-5 fw-bold text-info">{{ metadata_health.with_description }}</div>
-                <div class="small text-muted">Cu descriere</div>
+              <div class="p-2 rounded bo-stat-tile">
+                <div class="fs-5 fw-bold" style="color: var(--bo-accent, #C97A2B);">{{ metadata_health.with_description }}</div>
+                <div class="small bo-text-secondary">Cu descriere</div>
               </div>
             </div>
           </div>
@@ -138,10 +165,10 @@
 
     <div class="col-12 col-lg-7">
       {% if result %}
-        <div class="card border-0 shadow-sm mb-4">
+        <div class="stitch-card rounded-4 mb-4">
           <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h5 fw-semibold mb-0">
+              <h2 class="h5 fw-semibold mb-0 bo-text-primary">
                 {% if result.dry_run %}
                   Rezultat Previzualizare (Dry-Run)
                 {% else %}
@@ -149,47 +176,47 @@
                 {% endif %}
               </h2>
               {% if result.dry_run %}
-                <span class="badge text-bg-warning">Nesalvat în baza de date</span>
+                <span class="badge bo-badge-dryrun">Nesalvat în baza de date</span>
               {% else %}
-                <span class="badge text-bg-success">Salvat în baza de date</span>
+                <span class="stitch-badge stitch-badge-available">Salvat în baza de date</span>
               {% endif %}
             </div>
 
             <div class="row g-3 text-center">
               <div class="col-6 col-md-4">
-                <div class="p-3 rounded bg-body-tertiary">
-                  <div class="fs-4 fw-bold">{{ result.rooms_count }}</div>
-                  <div class="small text-muted">Camere procesate</div>
+                <div class="p-3 rounded bo-stat-tile">
+                  <div class="fs-4 fw-bold bo-text-primary">{{ result.rooms_count }}</div>
+                  <div class="small bo-text-secondary">Camere procesate</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
-                <div class="p-3 rounded bg-body-tertiary">
-                  <div class="fs-4 fw-bold">{{ result.shelves_created }}</div>
-                  <div class="small text-muted">Rafturi noi</div>
+                <div class="p-3 rounded bo-stat-tile">
+                  <div class="fs-4 fw-bold bo-text-primary">{{ result.shelves_created }}</div>
+                  <div class="small bo-text-secondary">Rafturi noi</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
-                <div class="p-3 rounded bg-body-tertiary">
+                <div class="p-3 rounded bo-stat-tile">
                   <div class="fs-4 fw-bold text-success">{{ result.books_created }}</div>
-                  <div class="small text-muted">Cărți create</div>
+                  <div class="small bo-text-secondary">Cărți create</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
-                <div class="p-3 rounded bg-body-tertiary">
-                  <div class="fs-4 fw-bold text-primary">{{ result.books_updated }}</div>
-                  <div class="small text-muted">Cărți actualizate</div>
+                <div class="p-3 rounded bo-stat-tile">
+                  <div class="fs-4 fw-bold" style="color: var(--bo-primary, #1446E6);">{{ result.books_updated }}</div>
+                  <div class="small bo-text-secondary">Cărți actualizate</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
-                <div class="p-3 rounded bg-body-tertiary">
-                  <div class="fs-4 fw-bold text-secondary">{{ result.books_skipped }}</div>
-                  <div class="small text-muted">Rânduri sărite</div>
+                <div class="p-3 rounded bo-stat-tile">
+                  <div class="fs-4 fw-bold bo-text-secondary">{{ result.books_skipped }}</div>
+                  <div class="small bo-text-secondary">Rânduri sărite</div>
                 </div>
               </div>
               <div class="col-6 col-md-4">
-                <div class="p-3 rounded bg-body-tertiary">
-                  <div class="fs-4 fw-bold text-warning">{{ result.legacy_unavailable_count }}</div>
-                  <div class="small text-muted">Note împrumut vechi</div>
+                <div class="p-3 rounded bo-stat-tile">
+                  <div class="fs-4 fw-bold" style="color: var(--bo-accent, #C97A2B);">{{ result.legacy_unavailable_count }}</div>
+                  <div class="small bo-text-secondary">Note împrumut vechi</div>
                 </div>
               </div>
             </div>
@@ -197,15 +224,15 @@
         </div>
 
         {% if result.warnings %}
-          <div class="card border-0 shadow-sm mb-4">
+          <div class="stitch-card rounded-4 mb-4">
             <div class="card-body p-4">
-              <h3 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2 text-warning-emphasis">
-                <span class="material-symbols-rounded fs-5">warning</span>
+              <h3 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2" style="color: var(--bo-accent, #C97A2B);">
+                <span class="material-symbols-outlined fs-5">warning</span>
                 Avertismente ({{ result.warnings|length }})
               </h3>
               <div class="table-responsive" style="max-height: 240px;">
-                <table class="table table-sm table-hover mb-0">
-                  <thead class="table-light">
+                <table class="table stitch-excel-table table-sm table-hover mb-0">
+                  <thead>
                     <tr>
                       <th>#</th>
                       <th>Detalii</th>
@@ -214,8 +241,8 @@
                   <tbody>
                     {% for warning in result.warnings %}
                       <tr>
-                        <td class="text-muted">{{ forloop.counter }}</td>
-                        <td>{{ warning }}</td>
+                        <td class="bo-text-secondary font-mono">{{ forloop.counter }}</td>
+                        <td class="bo-text-primary">{{ warning }}</td>
                       </tr>
                     {% endfor %}
                   </tbody>
@@ -226,12 +253,12 @@
         {% endif %}
 
         {% if result.sample_rows %}
-          <div class="card border-0 shadow-sm">
+          <div class="stitch-card rounded-4">
             <div class="card-body p-4">
-              <h3 class="h6 fw-semibold mb-3">Eșantion rânduri procesate</h3>
+              <h3 class="h6 fw-semibold mb-3 bo-text-primary">Eșantion rânduri procesate</h3>
               <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
-                  <thead class="table-light">
+                <table class="table stitch-excel-table table-sm align-middle mb-0">
+                  <thead>
                     <tr>
                       <th>Cameră</th>
                       <th>Raft</th>
@@ -243,22 +270,22 @@
                   <tbody>
                     {% for row in result.sample_rows %}
                       <tr>
-                        <td><span class="small">{{ row.room }}</span></td>
+                        <td><span class="small bo-text-primary">{{ row.room }}</span></td>
                         <td><code>{{ row.shelf_code }}</code></td>
-                        <td>
+                        <td class="bo-text-primary">
                           {{ row.title }}
                           {% if row.volume_details %}
-                            <span class="badge text-bg-light border">{{ row.volume_details }}</span>
+                            <span class="badge bo-badge-vol">{{ row.volume_details }}</span>
                           {% endif %}
                         </td>
-                        <td class="text-muted small">{{ row.author|default:"—" }}</td>
+                        <td class="small bo-text-secondary">{{ row.author|default:"—" }}</td>
                         <td>
                           {% if row.status == "AVAILABLE" %}
-                            <span class="badge text-bg-success">La raft</span>
+                            <span class="stitch-badge stitch-badge-available">La raft</span>
                           {% elif row.status == "BORROWED" %}
-                            <span class="badge text-bg-primary">Împrumutată</span>
+                            <span class="stitch-badge stitch-badge-borrowed">Împrumutată</span>
                           {% else %}
-                            <span class="badge text-bg-secondary" title="{{ row.legacy_loan_note }}">Indisponibilă</span>
+                            <span class="stitch-badge stitch-badge-unavailable" title="{{ row.legacy_loan_note }}">Indisponibilă</span>
                           {% endif %}
                         </td>
                       </tr>
@@ -270,10 +297,10 @@
           </div>
         {% endif %}
       {% else %}
-        <div class="card border-0 shadow-sm h-100">
-          <div class="card-body p-5 d-flex flex-column justify-content-center align-items-center text-center text-muted">
-            <span class="material-symbols-rounded mb-3" style="font-size: 3rem;">sync_alt</span>
-            <h2 class="h5 text-body fw-semibold">Nicio sincronizare rulată încă</h2>
+        <div class="stitch-card rounded-4 h-100">
+          <div class="card-body p-5 d-flex flex-column justify-content-center align-items-center text-center bo-text-secondary">
+            <span class="material-symbols-outlined mb-3" style="font-size: 3rem; color: var(--bo-primary, #1446E6);">sync_alt</span>
+            <h2 class="h5 fw-semibold bo-text-primary">Nicio sincronizare rulată încă</h2>
             <p class="mb-0" style="max-width: 420px;">
               Încarcă fișierul Excel în stânga și rulează mai întâi o previzualizare (Dry-Run) pentru a verifica statisticile și avertismentele înainte de salvare.
             </p>

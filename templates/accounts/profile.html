@@ -2,20 +2,42 @@
 
 {% block title %}Profilul Meu — Bibliotheca Odyssea{% endblock %}
 
+{% block extra_css %}
+<style>
+  .bo-text-primary { color: var(--bo-text, #0F172A) !important; }
+  .bo-text-secondary { color: var(--bo-text-secondary, #475569) !important; }
+  .bo-subpanel {
+    background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.85));
+    border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+    color: var(--bo-text, #0F172A);
+  }
+  .bo-list-item {
+    background: transparent !important;
+    border-color: var(--bo-border, rgba(15, 23, 42, 0.10)) !important;
+    color: var(--bo-text, #0F172A);
+  }
+  .bo-badge-action {
+    background: var(--bo-primary-soft, rgba(20, 70, 230, 0.10));
+    border: 1px solid rgba(20, 70, 230, 0.25);
+    color: var(--bo-primary, #1446E6);
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <div class="container py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
     <div>
-      <h1 class="h3 fw-bold mb-1">Profilul Meu</h1>
-      <p class="text-secondary mb-0">Gestionează datele personale și urmărește împrumutul activ.</p>
+      <h1 class="h3 fw-bold mb-1 bo-text-primary">Profilul Meu</h1>
+      <p class="mb-0 bo-text-secondary">Gestionează datele personale și urmărește împrumutul activ.</p>
     </div>
     <div class="d-flex gap-2">
-      <a href="{% url 'borrowing:tracker' %}" class="btn btn-outline-primary rounded-3">
+      <a href="{% url 'borrowing:tracker' %}" class="btn btn-stitch-outline rounded-3">
         <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">swap_horiz</span>
         Împrumuturile Mele
       </a>
       {% if request.user.is_admin %}
-        <a href="{% url 'accounts:manage' %}" class="btn btn-primary rounded-3">
+        <a href="{% url 'accounts:manage' %}" class="btn btn-stitch-primary rounded-3">
           <span class="material-symbols-outlined align-middle me-1" style="font-size: 18px;">admin_panel_settings</span>
           Administrare
         </a>
@@ -25,15 +47,15 @@
 
   <div class="row g-4">
     <div class="col-lg-6">
-      <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+      <div class="stitch-card rounded-4 p-4 h-100">
         <div class="d-flex align-items-center justify-content-between mb-3">
-          <h2 class="h5 fw-bold mb-0">Date Cont</h2>
+          <h2 class="h5 fw-bold mb-0 bo-text-primary">Date Cont</h2>
           <div class="d-flex gap-2">
-            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">{{ request.user.get_role_display }}</span>
+            <span class="badge rounded-pill px-3 py-2 bo-badge-action">{{ request.user.get_role_display }}</span>
             {% if request.user.email_verified %}
-              <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">Email verificat</span>
+              <span class="stitch-badge stitch-badge-available">Email verificat</span>
             {% else %}
-              <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill px-3 py-2">Email neverificat</span>
+              <span class="badge rounded-pill px-3 py-2" style="background: var(--bo-accent-soft, rgba(201, 122, 43, 0.14)); color: var(--bo-accent, #C97A2B); border: 1px solid rgba(201, 122, 43, 0.35);">Email neverificat</span>
             {% endif %}
           </div>
         </div>
@@ -45,39 +67,39 @@
         <form method="post">
           {% csrf_token %}
           <div class="mb-3">
-            <label class="form-label small fw-semibold">Nume utilizator</label>
-            <input type="text" class="form-control" value="{{ request.user.username }}" disabled>
+            <label class="form-label small fw-semibold bo-text-secondary">Nume utilizator</label>
+            <input type="text" class="form-control stitch-input" value="{{ request.user.username }}" disabled>
           </div>
           <div class="row g-3 mb-3">
             <div class="col-sm-6">
-              <label for="{{ form.first_name.id_for_label }}" class="form-label small fw-semibold">Prenume</label>
+              <label for="{{ form.first_name.id_for_label }}" class="form-label small fw-semibold bo-text-secondary">Prenume</label>
               {{ form.first_name }}
             </div>
             <div class="col-sm-6">
-              <label for="{{ form.last_name.id_for_label }}" class="form-label small fw-semibold">Nume</label>
+              <label for="{{ form.last_name.id_for_label }}" class="form-label small fw-semibold bo-text-secondary">Nume</label>
               {{ form.last_name }}
             </div>
           </div>
           <div class="mb-4">
-            <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">Email</label>
+            <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold bo-text-secondary">Email</label>
             {{ form.email }}
             {% if form.email.errors %}
               <div class="text-danger small mt-1">{{ form.email.errors|join:", " }}</div>
             {% endif %}
           </div>
-          <button type="submit" class="btn btn-primary rounded-3 px-4">Salvează modificările</button>
+          <button type="submit" class="btn btn-stitch-primary rounded-3 px-4">Salvează modificările</button>
         </form>
       </div>
     </div>
 
     <div class="col-lg-6">
-      <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-        <h2 class="h5 fw-bold mb-3">Împrumut Activ</h2>
+      <div class="stitch-card rounded-4 p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3 bo-text-primary">Împrumut Activ</h2>
         {% if active_borrowing %}
-          <div class="p-3 rounded-3 bg-light border">
-            <div class="fw-semibold">{{ active_borrowing.book.title }}</div>
-            <div class="small text-secondary mb-2">{{ active_borrowing.book.display_author }}</div>
-            <div class="small text-secondary mb-3">
+          <div class="p-3 rounded-3 bo-subpanel">
+            <div class="fw-semibold bo-text-primary">{{ active_borrowing.book.title }}</div>
+            <div class="small mb-2 bo-text-secondary">{{ active_borrowing.book.display_author }}</div>
+            <div class="small mb-3 bo-text-secondary">
               Împrumutată la: {{ active_borrowing.borrow_date|date:"d M Y, H:i" }}
               {% if active_borrowing.book.shelf %}
                 · {{ active_borrowing.book.shelf }}
@@ -85,32 +107,32 @@
             </div>
             <form method="post" action="{% url 'borrowing:return' active_borrowing.pk %}">
               {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-outline-success rounded-3">
+              <button type="submit" class="btn btn-sm btn-stitch-return rounded-3">
                 Restituie cartea
               </button>
             </form>
           </div>
         {% else %}
-          <p class="text-secondary small mb-0">Nu ai niciun împrumut activ în acest moment.</p>
+          <p class="small mb-0 bo-text-secondary">Nu ai niciun împrumut activ în acest moment.</p>
         {% endif %}
       </div>
 
-      <div class="card border-0 shadow-sm rounded-4 p-4">
-        <h2 class="h5 fw-bold mb-3">Activitate Recentă</h2>
+      <div class="stitch-card rounded-4 p-4">
+        <h2 class="h5 fw-bold mb-3 bo-text-primary">Activitate Recentă</h2>
         {% if recent_logs %}
           <ul class="list-group list-group-flush small">
             {% for log in recent_logs %}
-              <li class="list-group-item px-0 d-flex justify-content-between gap-3">
+              <li class="list-group-item bo-list-item px-0 d-flex justify-content-between gap-3">
                 <div>
-                  <span class="badge bg-light text-dark border me-1">{{ log.action }}</span>
-                  <span class="text-secondary">{{ log.details }}</span>
+                  <span class="badge bo-badge-action me-1">{{ log.action }}</span>
+                  <span class="bo-text-secondary">{{ log.details }}</span>
                 </div>
-                <span class="text-muted text-nowrap">{{ log.timestamp|date:"d.m H:i" }}</span>
+                <span class="text-nowrap bo-text-secondary font-mono">{{ log.timestamp|date:"d.m H:i" }}</span>
               </li>
             {% endfor %}
           </ul>
         {% else %}
-          <p class="text-secondary small mb-0">Nu există activități înregistrate.</p>
+          <p class="small mb-0 bo-text-secondary">Nu există activități înregistrate.</p>
         {% endif %}
       </div>
     </div>

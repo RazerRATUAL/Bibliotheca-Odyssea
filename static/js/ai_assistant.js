@@ -27,9 +27,10 @@ function createStatusBadge(book) {
   return span;
 }
 
-function buildMiniBookCard(book) {
+function buildMiniBookCard(book, index = 0, baseDelayMs = 50) {
   const card = document.createElement("div");
-  card.className = "stitch-ai-book-card";
+  card.className = "stitch-ai-book-card stitch-ai-card-enter";
+  card.style.animationDelay = `${baseDelayMs + Math.min(index, 6) * 70}ms`;
 
   const top = document.createElement("div");
   top.className = "d-flex align-items-center justify-content-between gap-2 mb-1";
@@ -41,7 +42,7 @@ function buildMiniBookCard(book) {
   top.appendChild(createStatusBadge(book));
 
   const title = document.createElement("div");
-  title.className = "fw-bold text-dark";
+  title.className = "fw-bold bo-text-primary";
   title.style.fontSize = "0.84rem";
   title.textContent = book.title;
 
@@ -81,9 +82,10 @@ function buildMiniBookCard(book) {
   return card;
 }
 
-function buildWebSourceCard(webSource) {
+function buildWebSourceCard(webSource, delayMs = 60) {
   const card = document.createElement("div");
-  card.className = "stitch-ai-source-card mt-2";
+  card.className = "stitch-ai-source-card stitch-ai-card-enter mt-2";
+  card.style.animationDelay = `${delayMs}ms`;
 
   const header = document.createElement("div");
   header.className = "d-flex align-items-center justify-content-between gap-2 mb-1";
@@ -93,7 +95,7 @@ function buildWebSourceCard(webSource) {
   badge.textContent = webSource.source_name || "Web";
 
   const title = document.createElement("span");
-  title.className = "fw-semibold text-dark text-truncate";
+  title.className = "fw-semibold bo-text-primary text-truncate";
   title.style.fontSize = "0.78rem";
   title.textContent = webSource.title || "";
 
@@ -164,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, false);
   }
 
-  function appendMessage(entry, persist = true) {
+  function appendMessage(entry, persist = true, autoScroll = true) {
     const wrapper = document.createElement("div");
     wrapper.className = `stitch-ai-msg ${entry.role === "user" ? "user" : "assistant"}`;
 
@@ -174,20 +176,30 @@ document.addEventListener("DOMContentLoaded", () => {
     wrapper.appendChild(bubble);
 
     if (entry.web_source) {
-      wrapper.appendChild(buildWebSourceCard(entry.web_source));
+      wrapper.appendChild(buildWebSourceCard(entry.web_source, 60));
     }
 
     if (Array.isArray(entry.books) && entry.books.length > 0) {
       const list = document.createElement("div");
       list.className = "d-flex flex-column gap-2 mt-2";
-      for (const b of entry.books) {
-        list.appendChild(buildMiniBookCard(b));
-      }
+      const baseDelay = entry.web_source ? 110 : 50;
+      entry.books.forEach((b, idx) => {
+        list.appendChild(buildMiniBookCard(b, idx, baseDelay));
+      });
       wrapper.appendChild(list);
     }
 
     messagesEl.appendChild(wrapper);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+    if (autoScroll) {
+      if (entry.role === "user") {
+        messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: "smooth" });
+      } else {
+        requestAnimationFrame(() => {
+          const targetTop = Math.max(0, wrapper.offsetTop - 12);
+          messagesEl.scrollTo({ top: targetTop, behavior: "smooth" });
+        });
+      }
+    }
 
     if (persist) {
       history.push({
@@ -201,15 +213,29 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function showTyping() {
+    hideTyping();
     const el = document.createElement("div");
     el.id = "aiTypingIndicator";
     el.className = "stitch-ai-msg assistant";
+
     const bubble = document.createElement("div");
     bubble.className = "stitch-ai-bubble stitch-ai-typing";
-    bubble.textContent = "Caut în catalog și surse web...";
+
+    const wave = document.createElement("div");
+    wave.className = "stitch-ai-typing-wave";
+    for (let i = 0; i < 3; i += 1) {
+      wave.appendChild(document.createElement("span"));
+    }
+
+    const label = document.createElement("span");
+    label.className = "stitch-ai-typing-text";
+    label.textContent = "Scanez catalogul & web-ul...";
+
+    bubble.appendChild(wave);
+    bubble.appendChild(label);
     el.appendChild(bubble);
     messagesEl.appendChild(el);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+    messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: "smooth" });
   }
 
   function hideTyping() {
@@ -231,14 +257,44 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function openDrawer() {
-    drawer.classList.remove("d-none");
+    drawer.classList.add("is-open");
     drawer.setAttribute("aria-hidden", "false");
     toggleBtn.setAttribute("aria-expanded", "true");
-    setTimeout(() => input.focus(), 60);
+
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.gsap && !prefersReduced) {
+      window.gsap.killTweensOf(drawer);
+      window.gsap.fromTo(
+        drawer,
+        { opacity: 0, y: 22, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.4)", clearProps: "transform,opacity" }
+      );
+    }
+
+    setTimeout(() => input.focus(), 80);
   }
 
   function closeDrawer() {
-    drawer.classList.add("d-none");
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.gsap && !prefersReduced && drawer.classList.contains("is-open")) {
+      window.gsap.killTweensOf(drawer);
+      window.gsap.to(drawer, {
+        opacity: 0,
+        y: 16,
+        scale: 0.95,
+        duration: 0.2,
+        ease: "power2.in",
+        onComplete: () => {
+          drawer.classList.remove("is-open");
+          drawer.setAttribute("aria-hidden", "true");
+          toggleBtn.setAttribute("aria-expanded", "false");
+          window.gsap.set(drawer, { clearProps: "transform,opacity" });
+        },
+      });
+      return;
+    }
+
+    drawer.classList.remove("is-open");
     drawer.setAttribute("aria-hidden", "true");
     toggleBtn.setAttribute("aria-expanded", "false");
   }
@@ -295,8 +351,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (Array.isArray(saved) && saved.length > 0) {
       history = saved;
       for (const item of history) {
-        appendMessage(item, false);
+        appendMessage(item, false, false);
       }
+      messagesEl.scrollTop = messagesEl.scrollHeight;
     } else {
       renderWelcome();
     }
@@ -305,7 +362,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   toggleBtn.addEventListener("click", () => {
-    if (drawer.classList.contains("d-none")) openDrawer();
+    if (!drawer.classList.contains("is-open")) openDrawer();
     else closeDrawer();
   });
   closeBtn?.addEventListener("click", closeDrawer);
@@ -316,7 +373,15 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !drawer.classList.contains("d-none")) {
+    if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+      closeDrawer();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!drawer.classList.contains("is-open")) return;
+    const target = e.target;
+    if (target instanceof Node && !drawer.contains(target) && !toggleBtn.contains(target)) {
       closeDrawer();
     }
   });

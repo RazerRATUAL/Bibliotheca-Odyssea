@@ -6,10 +6,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Bibliotheca Odyssea · Colecție Personală{% endblock %}</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <!-- Zero-flash theme initialization -->
+  <script>
+    (function () {
+      try {
+        const t = localStorage.getItem("bo-theme") || "light";
+        document.documentElement.dataset.theme = t;
+      } catch (_) {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
+
+  <!-- Google Fonts: Instrument Serif, Plus Jakarta Sans, Inter, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Material Symbols Outlined -->
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..700,0..1,-50..200" rel="stylesheet">
@@ -17,13 +29,26 @@
   <!-- Bootstrap 5.3 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 
-  <!-- Google Stitch Design System -->
+  <!-- Lenis Smooth Scroll CSS -->
+  <link href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" rel="stylesheet">
+
+  <!-- Bibliotheca Odyssea Editorial Design System -->
   <link rel="stylesheet" href="{% static 'css/stitch.css' %}">
 
   {% block extra_head %}{% endblock %}
   {% block extra_css %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="bo-theme d-flex flex-column min-vh-100">
+  <div class="editorial-ambient-bg" aria-hidden="true"></div>
+  <svg class="bo-svg-filters" aria-hidden="true" width="0" height="0" style="position:absolute;width:0;height:0;pointer-events:none;overflow:hidden;">
+    <defs>
+      <filter id="bo-liquid-refraction" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.014 0.018" numOctaves="2" seed="4" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="1.4" result="softNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
   {% include "partials/navbar.html" %}
   {% include "partials/subnav.html" %}
 
@@ -48,6 +73,13 @@
 
   <!-- Bootstrap 5.3 JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+
+  <!-- GSAP + ScrollTrigger + Lenis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js" crossorigin="anonymous"></script>
+
+  <script type="module" src="{% static 'js/motion.js' %}"></script>
   <script type="module" src="{% static 'js/catalog_ui.js' %}"></script>
   <script type="module" src="{% static 'js/ai_assistant.js' %}"></script>
   {% block extra_js %}{% endblock %}

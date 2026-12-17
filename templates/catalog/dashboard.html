@@ -2,22 +2,579 @@
 
 {% block title %}Catalog &amp; Rafturi · Bibliotheca Odyssea{% endblock %}
 
+{% block extra_css %}
+<style>
+  @media screen {
+    .bo-text-primary { color: var(--bo-text, #0F172A) !important; }
+    .bo-text-secondary { color: var(--bo-text-secondary, #475569) !important; }
+    .bo-text-muted { color: var(--bo-text-muted, #64748B) !important; }
+
+    /* Editorial Hero Band (Lando Norris / OFF+BRAND inspired) */
+    .editorial-hero-band {
+      background: var(--bo-surface, rgba(255, 255, 255, 0.82));
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      border-radius: 20px;
+      padding: 1.5rem 1.75rem;
+      box-shadow: var(--bo-shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.06));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .editorial-hero-band::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--bo-primary, #1446E6), var(--bo-accent, #C97A2B), transparent 85%);
+      opacity: 0.75;
+    }
+
+    .editorial-eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--bo-accent, #C97A2B);
+    }
+
+    .editorial-headline {
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--bo-text, #0F172A);
+    }
+
+    .font-editorial-serif {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--bo-primary, #1446E6);
+      letter-spacing: -0.01em;
+    }
+
+    .editorial-telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.92));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      color: var(--bo-text-secondary, #475569);
+      border-radius: 999px;
+      padding: 0.42rem 0.9rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+    }
+
+    .editorial-telemetry-pill strong {
+      color: var(--bo-text, #0F172A);
+    }
+
+    .editorial-telemetry-pill--cta {
+      background: var(--bo-primary-soft, rgba(20, 70, 230, 0.08));
+      border-color: var(--bo-primary, #1446E6);
+      color: var(--bo-primary, #1446E6);
+    }
+
+    .editorial-telemetry-pill--cta:hover {
+      background: var(--bo-primary, #1446E6);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    /* Vault Strip */
+    .stitch-vault-strip {
+      background: var(--bo-surface, rgba(255, 255, 255, 0.78));
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      border-radius: 16px;
+      padding: 0.85rem 1.25rem;
+      color: var(--bo-text, #0F172A);
+      box-shadow: var(--bo-shadow-sm, 0 6px 20px rgba(15, 23, 42, 0.05));
+    }
+
+    .stitch-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bo-primary, #1446E6);
+      box-shadow: 0 0 0 4px var(--bo-primary-soft, rgba(20, 70, 230, 0.14));
+      display: inline-block;
+    }
+
+    .stitch-kpi-pill {
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.92));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      color: var(--bo-text-secondary, #475569);
+      border-radius: 999px;
+      padding: 0.34rem 0.85rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stitch-kpi-pill strong { color: var(--bo-text, #0F172A); }
+    .bo-kpi-available strong { color: #059669; }
+    .bo-kpi-borrowed strong { color: #E11D48; }
+    [data-theme="dark"] .bo-kpi-available strong { color: #34D399; }
+    [data-theme="dark"] .bo-kpi-borrowed strong { color: #FB7185; }
+
+    /* Guest & Active Loan Banners */
+    .bo-guest-banner {
+      background: var(--bo-surface, rgba(255, 255, 255, 0.85));
+      border: 1px solid var(--bo-primary, #1446E6);
+    }
+
+    .bo-active-loan-banner {
+      background: rgba(225, 29, 72, 0.06);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(225, 29, 72, 0.28);
+      border-radius: 16px;
+      padding: 0.9rem 1.2rem;
+      color: var(--bo-text, #0F172A);
+    }
+
+    [data-theme="dark"] .bo-active-loan-banner {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(251, 113, 133, 0.35);
+    }
+
+    /* Architectural Sector Cards (Room Cards) */
+    .stitch-room-card.bo-sector-card {
+      position: relative;
+      overflow: hidden;
+      display: block;
+      text-decoration: none;
+      background: var(--bo-surface, rgba(255, 255, 255, 0.82));
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      border-radius: 18px;
+      padding: 1.15rem 1.2rem;
+      color: var(--bo-text, #0F172A);
+      box-shadow: var(--bo-shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.06));
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      height: 100%;
+    }
+
+    .stitch-room-card.bo-sector-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--bo-primary, #1446E6);
+      box-shadow: var(--bo-shadow-md, 0 14px 32px rgba(20, 70, 230, 0.12));
+      color: var(--bo-text, #0F172A);
+    }
+
+    .stitch-room-card.bo-sector-card.active {
+      background: var(--bo-primary, #1446E6);
+      border-color: var(--bo-primary, #1446E6);
+      color: #FFFFFF;
+      box-shadow: 0 14px 34px rgba(20, 70, 230, 0.28);
+    }
+
+    .bo-sector-hairline {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--bo-accent, #C97A2B), var(--bo-primary, #1446E6), transparent);
+      opacity: 0.7;
+    }
+
+    .stitch-room-card.bo-sector-card.active .bo-sector-hairline {
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .bo-sector-eyebrow {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--bo-accent, #C97A2B);
+      font-weight: 700;
+    }
+
+    .stitch-room-card.bo-sector-card.active .bo-sector-eyebrow {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .stitch-room-card.bo-sector-card .room-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bo-primary-soft, rgba(20, 70, 230, 0.08));
+      border: 1px solid var(--bo-border, rgba(20, 70, 230, 0.18));
+      color: var(--bo-primary, #1446E6);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stitch-room-card.bo-sector-card.active .room-icon-box {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+    }
+
+    .bo-sector-title {
+      color: inherit;
+      font-size: 0.98rem;
+    }
+
+    .stitch-room-card.bo-sector-card .room-subtitle {
+      color: var(--bo-text-secondary, #475569);
+      font-size: 0.8rem;
+    }
+
+    .stitch-room-card.bo-sector-card.active .room-subtitle {
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .stitch-room-card.bo-sector-card .room-count-badge {
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.9));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      color: var(--bo-text-secondary, #475569);
+      border-radius: 999px;
+      padding: 0.22rem 0.62rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .stitch-room-card.bo-sector-card.active .room-count-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+    }
+
+    /* Filter Toolbar Inputs & Pills */
+    .bo-input-group .input-group-text,
+    .stitch-input,
+    .bo-select {
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.92)) !important;
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.12)) !important;
+      color: var(--bo-text, #0F172A) !important;
+    }
+
+    .stitch-input::placeholder {
+      color: var(--bo-text-muted, #64748B) !important;
+    }
+
+    .stitch-input:focus,
+    .bo-select:focus {
+      border-color: var(--bo-primary, #1446E6) !important;
+      box-shadow: 0 0 0 3px var(--bo-primary-soft, rgba(20, 70, 230, 0.14)) !important;
+    }
+
+    .stitch-filter-pill {
+      border-radius: 999px;
+      padding: 0.36rem 0.86rem;
+      font-size: 0.81rem;
+      font-weight: 600;
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.12));
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.85));
+      color: var(--bo-text-secondary, #475569);
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+
+    .stitch-filter-pill:hover {
+      border-color: var(--bo-primary, #1446E6);
+      color: var(--bo-primary, #1446E6);
+    }
+
+    .stitch-filter-pill.active {
+      background: var(--bo-primary, #1446E6);
+      border-color: var(--bo-primary, #1446E6);
+      color: #FFFFFF;
+    }
+
+    /* Sidebar Index Rafturi */
+    .bo-mono-tag {
+      background: var(--bo-accent-soft, rgba(201, 122, 43, 0.12));
+      color: var(--bo-accent, #C97A2B);
+      border: 1px solid rgba(201, 122, 43, 0.28);
+      border-radius: 6px;
+      padding: 0.18rem 0.48rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .stitch-shelf-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.5rem 0.75rem;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--bo-text-secondary, #475569);
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+
+    .stitch-shelf-item:hover {
+      background: var(--bo-primary-soft, rgba(20, 70, 230, 0.08));
+      border-color: var(--bo-border, rgba(15, 23, 42, 0.10));
+      color: var(--bo-text, #0F172A);
+    }
+
+    .stitch-shelf-item.active {
+      background: var(--bo-primary-soft, rgba(20, 70, 230, 0.12));
+      border-color: var(--bo-primary, #1446E6);
+      color: var(--bo-primary, #1446E6);
+      font-weight: 600;
+    }
+
+    .bo-count-chip {
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.9));
+      color: var(--bo-text-secondary, #475569);
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      border-radius: 999px;
+      padding: 0.15rem 0.52rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .bo-sidebar-loan-item {
+      background: var(--bo-surface-elevated, rgba(255, 255, 255, 0.75));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .bo-user-loan-box {
+      background: rgba(225, 29, 72, 0.06);
+      border: 1px solid rgba(225, 29, 72, 0.26);
+      border-radius: 14px;
+      padding: 0.85rem;
+    }
+
+    [data-theme="dark"] .bo-user-loan-box {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(251, 113, 133, 0.34);
+    }
+
+    /* Pinterest-Inspired Editorial Book Cards */
+    .stitch-book-card.bo-book-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--bo-surface, rgba(255, 255, 255, 0.85));
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      border-radius: 18px;
+      padding: 1rem;
+      box-shadow: var(--bo-shadow-sm, 0 8px 24px rgba(15, 23, 42, 0.06));
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .stitch-book-card.bo-book-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--bo-primary, #1446E6);
+      box-shadow: var(--bo-shadow-md, 0 14px 32px rgba(15, 23, 42, 0.12));
+    }
+
+    .bo-card-cover-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 120px;
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      background: var(--bo-surface-elevated, #EEF2F7);
+    }
+
+    .bo-card-cover-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bo-card-cover-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.06) 0%, rgba(15, 23, 42, 0.62) 100%);
+      pointer-events: none;
+    }
+
+    .bo-floating-shelf-pill {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .bo-floating-status {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .bo-card-hairline {
+      height: 3px;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(90deg, var(--bo-primary, #1446E6), var(--bo-accent, #C97A2B));
+    }
+
+    .bo-card-hairline.is-available {
+      background: linear-gradient(90deg, #059669, var(--bo-primary, #1446E6));
+    }
+
+    .bo-card-hairline.is-borrowed {
+      background: linear-gradient(90deg, #E11D48, var(--bo-accent, #C97A2B));
+    }
+
+    .bo-card-hairline.is-unavailable {
+      background: linear-gradient(90deg, #64748B, #94A3B8);
+    }
+
+    .bo-category-pill {
+      display: inline-block;
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--bo-accent, #C97A2B);
+      background: var(--bo-accent-soft, rgba(201, 122, 43, 0.10));
+      border: 1px solid rgba(201, 122, 43, 0.25);
+      border-radius: 999px;
+      padding: 0.14rem 0.56rem;
+    }
+
+    .stitch-book-title.bo-book-title {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-family: "Plus Jakarta Sans", "Inter", sans-serif;
+      font-weight: 700;
+      font-size: 0.98rem;
+      line-height: 1.32;
+      color: var(--bo-text, #0F172A);
+      text-decoration: none;
+    }
+
+    a.stitch-book-title.bo-book-title:hover {
+      color: var(--bo-primary, #1446E6);
+    }
+
+    .bo-book-author {
+      color: var(--bo-primary, #1446E6);
+      font-weight: 500;
+    }
+
+    .bo-book-volume {
+      color: var(--bo-text-muted, #64748B);
+      font-size: 0.75rem;
+    }
+
+    .stitch-book-meta-box.bo-meta-box {
+      background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.85));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.08));
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.79rem;
+      color: var(--bo-text-secondary, #475569);
+    }
+
+    .stitch-book-meta-box.bo-meta-box.borrowed {
+      background: rgba(225, 29, 72, 0.06);
+      border-color: rgba(225, 29, 72, 0.24);
+    }
+
+    [data-theme="dark"] .stitch-book-meta-box.bo-meta-box.borrowed {
+      background: rgba(225, 29, 72, 0.14);
+      border-color: rgba(251, 113, 133, 0.30);
+    }
+
+    .bo-guest-lock-pill {
+      background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.9));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.10));
+      color: var(--bo-text-secondary, #475569);
+      border-radius: 10px;
+      padding: 0.44rem 0.6rem;
+      font-size: 0.74rem;
+    }
+
+    .bo-3d-btn {
+      color: var(--bo-primary, #1446E6) !important;
+      border-color: var(--bo-border, rgba(20, 70, 230, 0.28)) !important;
+    }
+
+    .bo-3d-btn:hover {
+      background: var(--bo-primary, #1446E6) !important;
+      border-color: var(--bo-primary, #1446E6) !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Pagination */
+    .bo-pagination .page-link {
+      background: var(--bo-surface, rgba(255, 255, 255, 0.85));
+      border: 1px solid var(--bo-border, rgba(15, 23, 42, 0.12));
+      color: var(--bo-text, #0F172A);
+    }
+
+    .bo-pagination .page-link:hover {
+      background: var(--bo-primary-soft, rgba(20, 70, 230, 0.10));
+      border-color: var(--bo-primary, #1446E6);
+      color: var(--bo-primary, #1446E6);
+    }
+
+    .bo-pagination .page-item.disabled .page-link {
+      background: var(--bo-surface-elevated, rgba(248, 250, 252, 0.8));
+      border-color: var(--bo-border, rgba(15, 23, 42, 0.08));
+      color: var(--bo-text-secondary, #475569);
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
+  <!-- Editorial Header Band -->
+  <section class="editorial-hero-band mb-4">
+    <div class="d-flex flex-column flex-lg-row align-items-lg-end justify-content-between gap-3">
+      <div>
+        <div class="editorial-eyebrow mb-2">01 — 04 CAMERE · BIBLIOTECA PERSONALĂ</div>
+        <h1 class="editorial-headline mb-0">
+          Colecția ta, <span class="font-editorial-serif">cartografiată</span> în timp real.
+        </h1>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="editorial-telemetry-pill liquid-glass-lens">
+          <strong data-count-up>{{ total_books }}</strong> volume
+        </span>
+        <span class="editorial-telemetry-pill liquid-glass-lens">
+          <strong data-count-up>{{ available_books|default:0 }}</strong> la raft
+        </span>
+        <a href="{% url 'spatial:explore_3d' %}" class="editorial-telemetry-pill editorial-telemetry-pill--cta liquid-glass-lens">
+          <span class="material-symbols-outlined" style="font-size: 15px;">deployed_code</span>
+          Explorează 3D
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- Excel Vault Status Strip -->
   <div class="stitch-vault-strip d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
     <div class="d-flex flex-wrap align-items-center gap-3">
-      <div class="d-flex align-items-center gap-2 fw-semibold small text-dark">
+      <div class="d-flex align-items-center gap-2 fw-semibold small bo-text-primary">
         <span class="stitch-live-dot"></span>
         <span>Excel Vault Sincronizat</span>
       </div>
       <span class="stitch-kpi-pill">
         Total: <strong>{{ total_books }}</strong>
       </span>
-      <span class="stitch-kpi-pill">
-        La raft: <strong class="text-success">{{ available_books }}</strong>
+      <span class="stitch-kpi-pill bo-kpi-available">
+        La raft: <strong>{{ available_books }}</strong>
       </span>
-      <span class="stitch-kpi-pill">
-        Împrumutate: <strong class="text-danger">{{ borrowed_books }}</strong>
+      <span class="stitch-kpi-pill bo-kpi-borrowed">
+        Împrumutate: <strong>{{ borrowed_books }}</strong>
       </span>
     </div>
 
@@ -31,10 +588,10 @@
 
   <!-- Guest Read-Only Banner -->
   {% if is_guest_mode %}
-    <div class="stitch-card p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: var(--stitch-subtle-blue);">
+    <div class="stitch-card bo-guest-banner p-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="d-flex align-items-center gap-2">
-        <span class="material-symbols-outlined text-primary">visibility</span>
-        <span class="small fw-medium text-dark">
+        <span class="material-symbols-outlined" style="color: var(--bo-primary, #1446E6);">visibility</span>
+        <span class="small fw-medium bo-text-primary">
           Navighezi în modul <strong>Vizitator (doar citire)</strong>. Autentifică-te pentru căutare avansată, filtrare pe rafturi și împrumuturi.
         </span>
       </div>
@@ -46,16 +603,16 @@
   {% endif %}
 
   {% if user_active_loan %}
-    <div class="stitch-active-loan-banner mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="stitch-active-loan-banner bo-active-loan-banner mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="d-flex align-items-center gap-2">
-        <span class="material-symbols-outlined text-danger">bookmark_added</span>
-        <span class="small fw-medium text-dark">
+        <span class="material-symbols-outlined" style="color: #E11D48;">bookmark_added</span>
+        <span class="small fw-medium bo-text-primary">
           Ai împrumutată cartea «{{ user_active_loan.book.title }}» din {{ user_active_loan.borrow_date|date:'d.m.Y' }}
         </span>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
-        <a href="{% url 'spatial:explore_3d' %}?book={{ user_active_loan.book.id }}" class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center gap-1">
-          <span class="material-symbols-outlined fs-6 text-primary">deployed_code</span>
+        <a href="{% url 'spatial:explore_3d' %}?book={{ user_active_loan.book.id }}" class="btn btn-stitch-outline btn-sm d-inline-flex align-items-center gap-1 bo-3d-btn">
+          <span class="material-symbols-outlined fs-6">deployed_code</span>
           Localizează în 3D
         </a>
         <form method="post" action="{% url 'borrowing:return' user_active_loan.id %}" class="m-0">
@@ -82,8 +639,8 @@
         {% if sort_key %}<input type="hidden" name="sort" value="{{ sort_key }}">{% endif %}
         {% if view_mode %}<input type="hidden" name="view" value="{{ view_mode }}">{% endif %}
 
-        <div class="input-group input-group-sm" style="max-width: 300px;">
-          <span class="input-group-text bg-white border-end-0 text-muted">
+        <div class="input-group input-group-sm bo-input-group" style="max-width: 300px;">
+          <span class="input-group-text border-end-0 bo-text-muted">
             <span class="material-symbols-outlined fs-6">search</span>
           </span>
           <input
@@ -96,7 +653,7 @@
           >
         </div>
 
-        <select name="category" class="form-select form-select-sm" style="width: auto; max-width: 210px;" onchange="this.form.submit()" {% if is_guest_mode %}disabled{% endif %}>
+        <select name="category" class="form-select form-select-sm bo-select" style="width: auto; max-width: 210px;" onchange="this.form.submit()" {% if is_guest_mode %}disabled{% endif %}>
           <option value="">Toate categoriile</option>
           {% for cat in categories %}
             <option value="{{ cat.name }}" {% if selected_category == cat.name %}selected{% endif %}>{{ cat.name }} ({{ cat.count }})</option>
@@ -160,18 +717,18 @@
       <!-- Index Rafturi -->
       <div class="stitch-card p-3 mb-4">
         <div class="d-flex align-items-center justify-content-between mb-2">
-          <h6 class="font-display fw-bold mb-0">Index Rafturi</h6>
-          <span class="badge bg-light text-secondary border font-mono" style="font-size: 0.7rem;">JOS / SUS</span>
+          <h6 class="font-display fw-bold mb-0 bo-text-primary">Index Rafturi</h6>
+          <span class="bo-mono-tag font-mono">JOS / SUS</span>
         </div>
-        <p class="text-muted mb-3" style="font-size: 0.76rem;">
+        <p class="bo-text-secondary mb-3" style="font-size: 0.76rem;">
           Selectează un raft pentru a filtra volumele exact pe poziția fizică.
         </p>
 
-        <div class="stitch-shelf-list d-flex flex-column gap-1">
+        <div class="stitch-shelf-list d-flex flex-column gap-1" data-lenis-prevent>
           <a href="?{% if selected_room %}room={{ selected_room.slug }}&{% endif %}{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}status={{ status_filter }}&sort={{ sort_key }}&view={{ view_mode }}"
              class="stitch-shelf-item {% if not selected_shelf %}active{% endif %}">
             <span>Toate rafturile</span>
-            <span class="badge bg-light text-dark border">{{ total_books }}</span>
+            <span class="bo-count-chip">{{ total_books }}</span>
           </a>
 
           {% for shelf in shelves %}
@@ -179,16 +736,16 @@
               <a href="?room={{ shelf.room.slug }}&shelf={{ shelf.id }}&{% if selected_category %}category={{ selected_category|urlencode }}&{% endif %}status={{ status_filter }}&sort={{ sort_key }}&view={{ view_mode }}"
                  class="stitch-shelf-item {% if selected_shelf and selected_shelf.id == shelf.id %}active{% endif %}">
                 <span class="font-mono text-truncate">{{ shelf.shelf_code }}</span>
-                <span class="badge bg-light text-secondary border">{{ shelf.book_count }}</span>
+                <span class="bo-count-chip">{{ shelf.book_count }}</span>
               </a>
             {% else %}
               <div class="stitch-shelf-item">
                 <span class="font-mono text-truncate">{{ shelf.shelf_code }}</span>
-                <span class="badge bg-light text-secondary border">{{ shelf.book_count }}</span>
+                <span class="bo-count-chip">{{ shelf.book_count }}</span>
               </div>
             {% endif %}
           {% empty %}
-            <div class="text-muted small py-2">Niciun raft înregistrat.</div>
+            <div class="bo-text-muted small py-2">Niciun raft înregistrat.</div>
           {% endfor %}
         </div>
       </div>
@@ -197,17 +754,17 @@
       {% if is_active_user %}
         <div class="stitch-card p-3">
           <div class="d-flex align-items-center justify-content-between mb-2">
-            <h6 class="font-display fw-bold mb-0">Situație Împrumuturi</h6>
-            <a href="{% url 'borrowing:tracker' %}" class="small text-decoration-none fw-semibold">Vezi tot</a>
+            <h6 class="font-display fw-bold mb-0 bo-text-primary">Situație Împrumuturi</h6>
+            <a href="{% url 'borrowing:tracker' %}" class="small text-decoration-none fw-semibold" style="color: var(--bo-primary, #1446E6);">Vezi tot</a>
           </div>
 
           {% if can_manage %}
             {% if active_borrowings_summary %}
               <div class="d-flex flex-column gap-2 mt-2">
                 {% for rec in active_borrowings_summary %}
-                  <div class="p-2 rounded-3 border bg-light">
-                    <div class="fw-semibold small text-truncate">{{ rec.book.title }}</div>
-                    <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+                  <div class="bo-sidebar-loan-item">
+                    <div class="fw-semibold small text-truncate bo-text-primary">{{ rec.book.title }}</div>
+                    <div class="d-flex justify-content-between bo-text-secondary" style="font-size: 0.75rem;">
                       <span>{{ rec.user.username }}</span>
                       <span>{{ rec.borrow_date|date:"d.m.Y" }}</span>
                     </div>
@@ -215,14 +772,14 @@
                 {% endfor %}
               </div>
             {% else %}
-              <p class="text-muted small mb-0">Niciun împrumut activ în prezent.</p>
+              <p class="bo-text-muted small mb-0">Niciun împrumut activ în prezent.</p>
             {% endif %}
           {% else %}
             {% if user_active_borrowing %}
-              <div class="p-3 rounded-3 border mt-2" style="background: var(--stitch-borrowed-bg); border-color: var(--stitch-borrowed-border) !important;">
-                <div class="text-danger fw-bold mb-1" style="font-size: 0.75rem;">ÎMPRUMUTUL TĂU ACTIV</div>
-                <div class="fw-bold small text-dark mb-1">{{ user_active_borrowing.book.title }}</div>
-                <div class="text-secondary mb-2" style="font-size: 0.76rem;">
+              <div class="bo-user-loan-box mt-2">
+                <div class="fw-bold mb-1" style="font-size: 0.75rem; color: #E11D48;">ÎMPRUMUTUL TĂU ACTIV</div>
+                <div class="fw-bold small bo-text-primary mb-1">{{ user_active_borrowing.book.title }}</div>
+                <div class="bo-text-secondary mb-2" style="font-size: 0.76rem;">
                   Împrumutat din {{ user_active_borrowing.borrow_date|date:"d.m.Y" }}
                 </div>
                 <form method="post" action="{% url 'borrowing:return' user_active_borrowing.id %}" class="m-0">
@@ -233,7 +790,7 @@
                 </form>
               </div>
             {% else %}
-              <p class="text-muted small mb-0">Nu ai niciun împrumut activ. Poți împrumuta o carte disponibilă.</p>
+              <p class="bo-text-muted small mb-0">Nu ai niciun împrumut activ. Poți împrumuta o carte disponibilă.</p>
             {% endif %}
           {% endif %}
         </div>
@@ -245,12 +802,12 @@
       <!-- Header + Sort -->
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div class="d-flex align-items-center gap-2">
-          <h5 class="font-display fw-bold mb-0">
+          <h5 class="font-display fw-bold mb-0 bo-text-primary">
             {% if selected_room %}{{ selected_room.name }}{% else %}Toate Camerele{% endif %}
             {% if selected_shelf %} · Raft {{ selected_shelf.shelf_code }}{% endif %}
           </h5>
-          <span class="badge rounded-pill bg-white text-dark border px-2 py-1">
-            {{ filtered_count }} cărți
+          <span class="stitch-kpi-pill">
+            <strong>{{ filtered_count }}</strong> cărți
           </span>
         </div>
 
@@ -263,8 +820,8 @@
             {% if status_filter and status_filter != 'ALL' %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
             {% if view_mode %}<input type="hidden" name="view" value="{{ view_mode }}">{% endif %}
 
-            <label for="catalog-sort-select" class="small text-secondary fw-semibold text-nowrap">Sortare:</label>
-            <select id="catalog-sort-select" name="sort" class="form-select form-select-sm stitch-input">
+            <label for="catalog-sort-select" class="small bo-text-secondary fw-semibold text-nowrap">Sortare:</label>
+            <select id="catalog-sort-select" name="sort" class="form-select form-select-sm stitch-input bo-select">
               <option value="raft" {% if sort_key == 'raft' %}selected{% endif %}>Cod Raft</option>
               <option value="title" {% if sort_key == 'title' %}selected{% endif %}>Titlu (A–Z)</option>
               <option value="author" {% if sort_key == 'author' %}selected{% endif %}>Autor (A–Z)</option>
@@ -298,12 +855,12 @@
                       </span>
                     </td>
                     <td>
-                      <a href="{% url 'catalog:book_detail' book.id %}" class="fw-semibold text-dark text-decoration-none">
+                      <a href="{% url 'catalog:book_detail' book.id %}" class="fw-semibold bo-text-primary text-decoration-none">
                         {{ book.title }}
                       </a>
                     </td>
-                    <td class="text-secondary">{{ book.display_author }}</td>
-                    <td class="text-muted">{{ book.category|default:"—" }}</td>
+                    <td style="color: var(--bo-primary, #1446E6);">{{ book.display_author }}</td>
+                    <td class="bo-text-secondary">{{ book.category|default:"—" }}</td>
                     <td>
                       {% if book.status == 'AVAILABLE' %}
                         <span class="stitch-badge stitch-badge-available">La raft</span>
@@ -318,15 +875,15 @@
                         <a href="{% url 'catalog:book_detail' book.id %}" class="btn btn-stitch-outline btn-sm px-2" title="Detalii">
                           <span class="material-symbols-outlined fs-6">info</span>
                         </a>
-                        <a href="{% url 'spatial:explore_3d' %}?book={{ book.id }}" class="btn btn-stitch-outline btn-sm px-2" title="Localizează în 3D">
-                          <span class="material-symbols-outlined fs-6 text-primary">deployed_code</span>
+                        <a href="{% url 'spatial:explore_3d' %}?book={{ book.id }}" class="btn btn-stitch-outline btn-sm px-2 bo-3d-btn" title="Localizează în 3D">
+                          <span class="material-symbols-outlined fs-6">deployed_code</span>
                         </a>
                       </div>
                     </td>
                   </tr>
                 {% empty %}
                   <tr>
-                    <td colspan="6" class="text-center text-muted py-4">
+                    <td colspan="6" class="text-center bo-text-muted py-4">
                       Nu s-au găsit cărți pentru filtrele selectate.
                     </td>
                   </tr>
@@ -343,10 +900,10 @@
             </div>
           {% empty %}
             <div class="col-12">
-              <div class="stitch-card p-5 text-center text-muted">
-                <span class="material-symbols-outlined fs-1 mb-2 d-block text-secondary">menu_book</span>
-                <div class="fw-semibold text-dark mb-1">Nicio carte găsită</div>
-                <div class="small">Încearcă să modifici filtrele sau să selectezi o altă cameră.</div>
+              <div class="stitch-card p-5 text-center bo-text-muted">
+                <span class="material-symbols-outlined fs-1 mb-2 d-block bo-text-secondary">menu_book</span>
+                <div class="fw-semibold bo-text-primary mb-1">Nicio carte găsită</div>
+                <div class="small bo-text-secondary">Încearcă să modifici filtrele sau să selectezi o altă cameră.</div>
               </div>
             </div>
           {% endfor %}
@@ -356,7 +913,7 @@
       <!-- Pagination (24 items/page) -->
       {% if page_obj.paginator.num_pages > 1 %}
         <nav aria-label="Paginare catalog" class="mt-4">
-          <ul class="pagination justify-content-center gap-1">
+          <ul class="pagination bo-pagination justify-content-center gap-1">
             {% if page_obj.has_previous %}
               <li class="page-item">
                 <a class="page-link rounded-3" href="?page={{ page_obj.previous_page_number }}{% if selected_room %}&room={{ selected_room.slug }}{% endif %}{% if selected_shelf %}&shelf={{ selected_shelf.id }}{% endif %}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}{% if q %}&q={{ q|urlencode }}{% endif %}{% if status_filter and status_filter != 'ALL' %}&status={{ status_filter }}{% endif %}{% if sort_key %}&sort={{ sort_key }}{% endif %}{% if view_mode %}&view={{ view_mode }}{% endif %}">
@@ -366,7 +923,7 @@
             {% endif %}
 
             <li class="page-item disabled">
-              <span class="page-link rounded-3 bg-white text-dark fw-semibold">
+              <span class="page-link rounded-3 fw-semibold">
                 Pagina {{ page_obj.number }} din {{ page_obj.paginator.num_pages }}
               </span>
             </li>
