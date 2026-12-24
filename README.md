@@ -15,6 +15,10 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Tests](https://img.shields.io/badge/Tests-49_Passing-15803D?style=for-the-badge)](#automated-testing)
 
+<br />
+
+<img src="docs/preview.png" alt="Bibliotheca Odyssea — Catalog Preview" width="900" />
+
 </div>
 
 ---
